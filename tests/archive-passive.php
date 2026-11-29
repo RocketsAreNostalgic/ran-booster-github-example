@@ -21,7 +21,7 @@ if ( 'missing-core' !== ( $argv[2] ?? '' ) ) {
 	require __DIR__ . '/Support/ArchiveCurrentRegistry.php';
 	// An old registry has the current context but lacks the beta.51 GitHub claim.
 	class_alias( 'old-host' === ( $argv[2] ?? '' ) ? ArchiveOldContext::class : ArchiveCurrentContext::class, 'RAN\RepositoryProvider\ProviderRegistrationContext' );
-	class_alias( 'missing-dependencies' === ( $argv[2] ?? '' ) ? ArchiveCurrentRegistry::class : ArchiveOldContext::class, 'RAN\RepositoryProvider\ProviderRegistry' );
+	class_alias( 'old-registry' === ( $argv[2] ?? '' ) ? ArchiveOldContext::class : ArchiveCurrentRegistry::class, 'RAN\RepositoryProvider\ProviderRegistry' );
 }
 $ran_booster_github_example_root = $argv[1] ?? '';
 require $ran_booster_github_example_root . '/ran-booster-github-example.php';

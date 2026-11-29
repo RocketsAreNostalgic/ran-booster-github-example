@@ -9,8 +9,8 @@ Follow the shared
 and [release trust policy](https://github.com/RocketsAreNostalgic/.github/blob/3f494749341f23b8c3ed1048380a5f20526f4814/docs/release/RELEASE_TRUST.md).
 
 The Example remains optional: Booster already includes GitHub support. A
-published Example ZIP does not approve an implementation or credential reuse on
-a site, and publication does not establish broader Core or operator acceptance.
+published Example ZIP does not install or activate itself on a site, and
+publication does not establish broader Core or operator acceptance.
 
 ## Versions and dependency uptake
 
