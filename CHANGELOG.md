@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/RocketsAreNostalgic/ran-booster-github-example/compare/v0.2.3...v0.3.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** the Example requires a Booster Core with ProviderRegistry::supersede_github() (v1.0.0-beta.51 or later). On earlier Core it reports itself unavailable and does not supply GitHub.
+
+### Bug Fixes
+
+* **deps:** adopt Core beta.51 GitHub supersession ([#20](https://github.com/RocketsAreNostalgic/ran-booster-github-example/issues/20)) ([13f3446](https://github.com/RocketsAreNostalgic/ran-booster-github-example/commit/13f34462e00110a4c162ad272afff05a7cf5939f))
+
 ## [0.2.3](https://github.com/RocketsAreNostalgic/ran-booster-github-example/compare/v0.2.2...v0.2.3) (2026-11-18)
 
 
