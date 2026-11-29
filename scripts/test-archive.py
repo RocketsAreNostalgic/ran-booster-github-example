@@ -27,7 +27,7 @@ with zipfile.ZipFile(archive) as bundle:
     assert catalog_name in names
     assert hashlib.sha256(bundle.read(catalog_name)).hexdigest() == expected_catalog_hash
     assert b'X-Domain: ran-booster-github-provider' in bundle.read(catalog_name)
-    for scenario in ['missing-core', 'old-host', 'missing-dependencies']:
+    for scenario in ['missing-core', 'old-host', 'old-registry', 'missing-dependencies']:
         with tempfile.TemporaryDirectory(prefix='ran-example-passive-test-') as directory:
             root = Path(directory)
             bundle.extractall(root)
@@ -54,5 +54,5 @@ with zipfile.ZipFile(archive) as bundle:
                 with (root / 'qualified-state.php').open('a') as state_copy:
                     state_copy.write('\n// Deliberately unqualified historical/corrupt runtime bytes.\n')
             subprocess.run([os.environ.get('PHP_BINARY', 'php'), str(ROOT / 'tests/archive-uninstall.php'), str(plugin.resolve()), mode], check=True)
-print('Archive paths/runtime graph/normalized metadata; passive missing Core/old host/missing dependencies; corrupt bytes in all three packages refused before loading; standalone namespace cleanup, failed deletion/read uncertainty and retry, and ownership refusal: passed.')
+print('Archive paths/runtime graph/normalized metadata; passive missing Core/old host/old registry/missing dependencies; corrupt bytes in all three packages refused before loading; standalone namespace cleanup, failed deletion/read uncertainty and retry, and ownership refusal: passed.')
 print('sha256 ' + hashlib.sha256(archive.read_bytes()).hexdigest())

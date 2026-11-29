@@ -8,11 +8,8 @@ namespace RAN\BoosterGitHubExample\Tests\Consumer;
 use RAN\AddOn\ReleaseTracking\ProspectiveReleaseFacade;
 use RAN\BoosterGitHubExample\Plugin;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
-use RAN\Deployment\DeploymentAttemptRepository;
-use RAN\RepositoryProvider\GitHubProviderSelection;
 use RAN\RepositoryProvider\ProviderRegistry;
 use RAN\Secrets\SecretsFile;
-use RAN\WordPress\WordPressUpdaterLock;
 use ReflectionClass;
 use RuntimeException;
 
@@ -50,11 +47,12 @@ final class Installed {
 			self::verify_archive( $receipt['host']['archive'], 'ran-booster' );
 		}
 		$host = $receipt['host']['source_root'];
-		require_once $host . '/tests/fixtures/github-replacement/fixture.php';
-		\RAN_Booster_GitHubReplacementFixture\Fixture::guard();
+		// Core's exact disposable-site guard; this proof never activates the offline fixture itself.
+		require_once $host . '/tests/fixtures/ran-booster-github-offline-provider/src/Fixture.php';
+		\RAN_Booster_GitHubOfflineProviderFixture\Fixture::guard();
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		$container = require $host . '/tests/WordPress/core-container-fixture.php';
-		$selection = $container->make( GitHubProviderSelection::class );
+		$registry  = $container->make( ProviderRegistry::class );
 		if ( 'refuse' === $phase ) {
 			self::check( $published_host, 'The installed refusal belongs to published-host qualification.' );
 			require __DIR__ . '/incompatible-updater.php';
@@ -74,26 +72,17 @@ final class Installed {
 			$storage = ( new \RAN\Secrets\SecretsStorageProvisioner( secrets: $secrets ) )->status();
 			self::check( \RAN\Secrets\SecretsStorageProvisioningResult::PATH_CONFIGURED === $storage->status(), 'Fresh private storage required: ' . $storage->code() );
 			$secrets->assert_managed_storage_ready();
-			$review = $selection->adoption_review( $secrets );
-			self::check( 'bundled' === $review['selected'] && ! $review['has_material'] && array() === $review['profiles'], 'Fresh bundled adoption required.' );
-			$selection->transition_selection( $review['digest'], true, false, false, $secrets, $container->make( DeploymentAttemptRepository::class ), $container->make( WordPressUpdaterLock::class ), static fn (): bool => current_user_can( 'manage_options' ) && current_user_can( 'activate_plugins' ) );
+			self::check( ProviderRegistry::GITHUB_BUNDLED === $registry->github_supplier() && array() === $secrets->credential_profiles( 'gh' ), 'Fresh credential-free bundled GitHub required.' );
 			return;
 		}
 		if ( 'activate' === $phase ) {
 			self::check( ! is_wp_error( activate_plugin( self::BASENAME ) ), 'Native Example activation failed.' );
 			return;
 		}
-		if ( 'adopt' === $phase || 'restore' === $phase ) {
-			$secrets = $container->make( SecretsFile::class );
-			$review  = $selection->adoption_review( $secrets );
-			self::check( ( 'adopt' === $phase ? 'replacement' : 'bundled' ) === $review['selected'] && ! $review['has_material'] && array() === $review['profiles'], 'Exact credential-free adoption target required.' );
-			if ( 'adopt' === $phase ) {
-				self::check( self::BASENAME === ( $review['target']['plugin_basename'] ?? null ), 'Exact Example declaration required.' );
-			}
-			$selection->transition_selection( $review['digest'], true, false, false, $secrets, $container->make( DeploymentAttemptRepository::class ), $container->make( WordPressUpdaterLock::class ), static fn (): bool => current_user_can( 'manage_options' ) && current_user_can( 'activate_plugins' ) );
+		if ( 'restore' === $phase ) {
+			self::check( ! is_plugin_active( self::BASENAME ) && ProviderRegistry::GITHUB_BUNDLED === $registry->github_supplier() && array() === $registry->github_claimants(), 'Deactivating the Example must return GitHub to the bundled module.' );
 			return;
 		}
-		$registry = $container->make( ProviderRegistry::class );
 		$provider = $registry->get( 'gh' );
 		self::check( $provider instanceof GitHubProvider, 'Actual GitHub provider required.' );
 		$source = ( new ReflectionClass( $provider ) )->getFileName();
@@ -122,8 +111,7 @@ final class Installed {
 			return;
 		}
 		self::check( 'exercise' === $phase, 'Unknown consumer proof phase.' );
-		$status = $selection->status();
-		self::check( $status['available'] && 'replacement' === ( $status['current']['selected'] ?? null ) && self::BASENAME === ( $status['current']['declaration']['plugin_basename'] ?? null ), 'Explicitly adopted Example must supply GitHub.' );
+		self::check( dirname( self::BASENAME ) === $registry->github_supplier() && array( dirname( self::BASENAME ) ) === $registry->github_claimants(), 'The active Example must supply GitHub.' );
 		Plugin::load_dependencies();
 		self::check( \Composer\InstalledVersions::getReference( 'ran/booster-github-provider' ) === $receipt['provider']['commit'], 'Composer reference must identify the exact Provider candidate.' );
 		ob_start();
@@ -137,7 +125,7 @@ final class Installed {
 		self::install( $container->make( ProspectiveReleaseFacade::class ), $receipt, false );
 	}
 
-	/** Prove both installed beta.21 copies share the active protocol-11 runtime. */
+	/** Prove both installed beta.26 copies share the active protocol-11 runtime. */
 	private static function check_shared_updater(): void {
 		$relative = '/vendor/ran/wp-release-updater/';
 		$core     = WP_PLUGIN_DIR . '/ran-booster' . $relative;
@@ -145,7 +133,7 @@ final class Installed {
 		foreach ( array( $core, $example ) as $copy ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read immutable installed dependency metadata for the disposable composition proof.
 			$metadata = json_decode( (string) file_get_contents( $copy . 'runtime-copy.json' ), true, 8, JSON_THROW_ON_ERROR );
-			self::check( 11 === ( $metadata['runtime_protocol'] ?? null ) && '1.0.0-beta.21' === ( $metadata['package_version'] ?? null ), 'Installed updater must be genuine beta.21 / protocol 11.' );
+			self::check( 11 === ( $metadata['runtime_protocol'] ?? null ) && '1.0.0-beta.26' === ( $metadata['package_version'] ?? null ), 'Installed updater must be genuine beta.26 / protocol 11.' );
 		}
 		foreach ( array( 'bootstrap.php', 'runtime.php', 'runtime-copy.json' ) as $file ) {
 			self::check( hash_file( 'sha256', $core . $file ) === hash_file( 'sha256', $example . $file ), 'Installed shared updater bytes differ.' );
@@ -282,15 +270,15 @@ final class Installed {
 				'credential_id' => '',
 				'branch'        => 'main',
 			);
-			$list    = $facade->list_candidates( 'plugin', $request, 'stable', wp_create_nonce( $facade->nonce_action( 'list_candidates', 'plugin', null ) ) );
+			$list    = $facade->list_candidates( 'plugin', $request, 'stable', wp_create_nonce( $facade->nonce_action( 'list_candidates', 'plugin' ) ) );
 			self::check( $list->successful() && '424007053' === ( $list->data()['candidates'][0]['release_id'] ?? null ) && 0 === $downloads, 'Real release listing failed: ' . $list->code() . '; candidates=' . count( $list->data()['candidates'] ?? array() ) . '; requests=' . $requests . '; downloads=' . $downloads );
 			if ( ! $install ) {
 				return;
 			}
-			$inspection = $facade->inspect( 'plugin', $request, '424007053', $tag, 'stable', wp_create_nonce( $facade->nonce_action( 'inspect', 'plugin', null ) ) );
+			$inspection = $facade->inspect( 'plugin', $request, '424007053', $tag, 'stable', wp_create_nonce( $facade->nonce_action( 'inspect', 'plugin' ) ) );
 			self::check( $inspection->successful() && 1 === $downloads, 'Real release inspection failed: ' . $inspection->code() );
 			$data   = $inspection->data();
-			$result = $facade->install( 'plugin', $request, '424007053', $tag, $data['fingerprint'], 'stable', wp_create_nonce( $facade->nonce_action( 'install', 'plugin', $data['provider_expectation'] ) ), $data['provider_expectation'] );
+			$result = $facade->install( 'plugin', $request, '424007053', $tag, $data['fingerprint'], 'stable', wp_create_nonce( $facade->nonce_action( 'install', 'plugin' ) ) );
 			self::check( $result->successful() && 'installed' === $result->code() && 2 === $downloads && $requests > 2, 'Real updater install failed: ' . $result->code() . '; result=' . wp_json_encode( $result->data() ) . '; requests=' . $requests . '; downloads=' . $downloads );
 			self::check( ! is_plugin_active( self::BASENAME ), 'Prospective installation unexpectedly activated Example.' );
 			self::verify_archive( $archive );

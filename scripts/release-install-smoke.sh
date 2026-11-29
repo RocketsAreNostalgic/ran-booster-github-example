@@ -36,7 +36,7 @@ wp --path="$site_root" plugin install "$RAN_EXAMPLE_CORE_ARCHIVE" --activate
 if [[ "${RAN_EXAMPLE_CONSUMER_PROOF:-}" == 1 || "${RAN_EXAMPLE_PUBLISHED_CONSUMER_PROOF:-}" == 1 ]]; then
 	export RAN_PROVIDER_CONSUMER_DISPOSABLE=1
 	export RAN_BOOSTER_WORDPRESS_PATH="$site_root"
-	for phase in prepare install activate adopt; do
+	for phase in prepare install activate; do
 		wp --path="$site_root" --user=example-ci eval-file "$repo_root/tests/consumer/installed.php" "$phase" --use-include
 	done
 	for order in \
@@ -51,9 +51,9 @@ if [[ "${RAN_EXAMPLE_CONSUMER_PROOF:-}" == 1 || "${RAN_EXAMPLE_PUBLISHED_CONSUME
 	wp --path="$site_root" plugin deactivate ran-booster-github-example
 	wp --path="$site_root" --user=example-ci eval-file "$repo_root/tests/consumer/installed.php" restore --use-include
 	if [[ "${RAN_EXAMPLE_PUBLISHED_CONSUMER_PROOF:-}" == 1 ]]; then
-		printf 'Published Core and ordinary Example ZIP: discovery, verified installation, adoption, protocol-11 composition, both load orders and incompatible-copy refusals passed.\n'
+		printf 'Published Core and ordinary Example ZIP: discovery, verified installation, GitHub supersession, protocol-11 composition, both load orders and incompatible-copy refusals passed.\n'
 	else
-		printf 'Candidate release discovery, verified updater installation, adoption and both load orders passed.\n'
+		printf 'Candidate release discovery, verified updater installation, GitHub supersession and both load orders passed.\n'
 	fi
 	exit 0
 fi

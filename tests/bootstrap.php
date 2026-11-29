@@ -35,4 +35,4 @@ spl_autoload_register(
 		}
 	}
 );
-require $ran_booster_github_example_core . '/tests/Deployment/AttemptRepositoryDatabase.php';
+require __DIR__ . '/Support/PluginBasename.php';

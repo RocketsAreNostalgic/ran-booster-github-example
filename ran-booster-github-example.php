@@ -12,7 +12,6 @@
  * Author: Rockets Are Nostalgic
  * License: GPL-2.0-or-later
  * Text Domain: ran-booster-github-example
- * RAN Booster GitHub Replacement: 1
  */
 
 declare(strict_types=1);

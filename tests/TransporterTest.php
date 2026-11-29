@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use RAN\BoosterGitHubExample\Plugin;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\BoosterGitHubProvider\V1\ReleaseDeployments\WorkflowAssistance\WorkflowAssistanceState;
-use RAN\Deployment\DeploymentAttemptRepository;
 use RAN\ManagedRepository;
 use RAN\Package;
 use RAN\PackageSource;
@@ -23,18 +22,15 @@ use RAN\Portability\PackageBlueprint;
 use RAN\Portability\TargetPackageAction;
 use RAN\Portability\TargetPackageReason;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
-use RAN\RepositoryProvider\GitHubProviderSelection;
-use RAN\RepositoryProvider\GitHubReplacementDeclaration;
+use RAN\RepositoryProvider\ProviderCredentialStore;
+use RAN\RepositoryProvider\ProviderRegistrationContext;
 use RAN\RepositoryProvider\ProviderSecretPolicyCatalog;
 use RAN\Secrets\SecretsFile;
-use RAN\Storage\Database;
-use RAN\Storage\GitHubSelectionStore;
 use RAN\Storage\PluginRepository;
 use RAN\Storage\ThemeRepository;
 use RAN\RepositoryProvider\ProviderRegistry;
-use RAN\Tests\Deployment\AttemptRepositoryDatabase;
+use RAN\RepositoryProvider\RepositoryProvider;
 use RAN\Tests\Secrets\SecretsFileTestFactory;
-use RAN\WordPress\WordPressUpdaterLock;
 
 /** Real destination provider and Core portability; remote HTTP is synthetic. */
 #[RunTestsInSeparateProcesses]
@@ -46,46 +42,18 @@ final class TransporterTest extends TestCase {
 		self::assertIsString( $core );
 		require_once $core . '/tests/Storage/StorageTestEnvironment.php';
 		$root = sys_get_temp_dir() . '/ran-example-transporter-' . bin2hex( random_bytes( 8 ) );
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Create only this test's random passive plugin and encrypted sidecar fixture.
-		mkdir( $root . '/ran-booster-github-example', 0700, true );
-		copy( dirname( __DIR__ ) . '/ran-booster-github-example.php', $root . '/' . Plugin::BASENAME );
-		copy( dirname( __DIR__ ) . '/ran-booster-github-example.gh-replacement.json', $root . '/ran-booster-github-example/ran-booster-github-example.gh-replacement.json' );
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Inert passive host; no installed site is touched.
-		file_put_contents( $root . '/booster.php', '<?php // synthetic passive host' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Create only this test's random encrypted sidecar fixture directory.
+		mkdir( $root, 0700 );
 		$path = $root . '/synthetic-secrets.json';
 		try {
 			$policies = new ProviderSecretPolicyCatalog();
 			$secrets  = SecretsFileTestFactory::create( $path, array(), $policies );
-			$db       = new AttemptRepositoryDatabase();
-			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Exact synthetic WordPress active-plugin option bytes.
-			$db->selection->active_bytes = serialize( array( 'booster.php', Plugin::BASENAME ) );
-			$bundled                     = new GitHubReplacementDeclaration( array_merge( GitHubProvider::compatibility_contract(), array( 'plugin_basename' => 'booster.php' ) ) );
-			$store                       = new GitHubSelectionStore( $db, 'wp_options' );
-			$store->initialize_bundled( $bundled );
-			$selection = new GitHubProviderSelection( $store, $root, $bundled );
-			$review    = $selection->adoption_review( $secrets );
-			$lock      = $this->createMock( WordPressUpdaterLock::class );
-			$lock->method( 'try_acquire_without_reclaim' )->willReturn( 'synthetic-updater-owner' );
-			$lock->method( 'current_token' )->willReturn( 'synthetic-updater-owner' );
-			$lock->method( 'release' )->willReturn( true );
-			$attempts = new DeploymentAttemptRepository( $db, 'wp_attempts', database_lifecycle: $this->createStub( Database::class ), selection: $selection );
-			$selection->transition_selection( $review['digest'], true, false, false, $secrets, $attempts, $lock, static fn (): bool => true );
-			$selection = new GitHubProviderSelection( $store, $root, $bundled );
-			$evidence  = $this->createMock( AuthenticatedWebhookDeliveryEvidenceReader::class );
-			$registry  = new ProviderRegistry(
-				secret_policies: $policies,
-				credential_store_factory: $secrets->credentials_for( ... ),
-				delivery_evidence_reader_factory: static fn (): AuthenticatedWebhookDeliveryEvidenceReader => $evidence,
-				github_selection_guard: $selection->registry_selection( ... ),
-				github_candidates: $selection->candidates()
-			);
-			$selection->bind_registry( $registry );
+			$registry = $this->registry( $policies, $secrets );
 			Plugin::declare( $registry );
-			$selection->complete_collection();
 			$registry->seal();
 			self::assertInstanceOf( GitHubProvider::class, $registry->get( 'gh' ) );
+			self::assertSame( 'ran-booster-github-example', $registry->github_supplier() );
 			require_once $core . '/tests/RepositoryProvider/Support/RepositoryResolverWordPressFunctions.php';
-			self::assertSame( 'replacement', $store->read()['selected'] );
 			$token = 'ghp_' . str_repeat( 'a', 40 );
 			$secrets->save_credential(
 				'gh',
@@ -119,7 +87,7 @@ final class TransporterTest extends TestCase {
 			foreach ( array_merge( array_keys( $private_state ), array_values( $private_state ), array( 'saved-profile', 'native_mutation' ) ) as $excluded ) {
 				self::assertStringNotContainsString( $excluded, $blueprint->canonical_json() );
 			}
-			$verifier = new BlueprintRepositoryVerifier( $registry, $secrets, $selection );
+			$verifier = new BlueprintRepositoryVerifier( $registry, $secrets );
 			foreach ( $blueprint->packages as $package ) {
 				$item = new BlueprintPlanItem( $package, TargetPackageAction::INSTALL, TargetPackageReason::NONE );
 				foreach ( array( BlueprintCredentialAction::IMPORT, BlueprintCredentialAction::TARGET ) as $action ) {
@@ -139,26 +107,39 @@ final class TransporterTest extends TestCase {
 				self::assertSame( array(), \RAN\BoosterGitHubProvider\V1\repository_resolver_http_requests() );
 			}
 			self::assertSame( $private_state, $GLOBALS['ran_booster_storage_test_options'] );
-			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Simulate disappearance through exact active-plugin bytes; never activate or uninstall a real site.
-			$db->selection->active_bytes = serialize( array( 'booster.php' ) );
-			$missing                     = new GitHubProviderSelection( $store, $root, $bundled );
-			$verifier                    = new BlueprintRepositoryVerifier( $registry, $secrets, $missing );
-				$missing_item            = new BlueprintPlanItem( $blueprint->packages[0], TargetPackageAction::INSTALL, TargetPackageReason::NONE );
+			// A conflicting claim leaves GitHub unavailable rather than falling back to the bundled module.
+			$conflicted = $this->registry( new ProviderSecretPolicyCatalog(), $secrets );
+			Plugin::declare( $conflicted );
+			Plugin::declare( $conflicted );
+			$conflicted->seal();
+			self::assertSame( ProviderRegistry::GITHUB_SUPERSEDE_CONFLICT, $conflicted->github_supplier() );
+			$verifier = new BlueprintRepositoryVerifier( $conflicted, $secrets );
+			$item     = new BlueprintPlanItem( $blueprint->packages[0], TargetPackageAction::INSTALL, TargetPackageReason::NONE );
 			\RAN\BoosterGitHubProvider\V1\repository_resolver_http_queue( array() );
-				self::assertSame( TargetPackageReason::PROVIDER_UNAVAILABLE, $verifier->verify( $missing_item, $blueprint->credentials[0], BlueprintCredentialAction::IMPORT )->reason );
+			self::assertSame( TargetPackageReason::PROVIDER_UNAVAILABLE, $verifier->verify( $item, $blueprint->credentials[0], BlueprintCredentialAction::IMPORT )->reason );
 			self::assertSame( array(), \RAN\BoosterGitHubProvider\V1\repository_resolver_http_requests() );
 		} finally {
-			foreach ( array( $path, $path . '.lock', $root . '/' . Plugin::BASENAME, $root . '/ran-booster-github-example/ran-booster-github-example.gh-replacement.json', $root . '/booster.php' ) as $file ) {
+			foreach ( array( $path, $path . '.lock' ) as $file ) {
 				if ( is_file( $file ) ) {
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Remove only exact random synthetic fixture files owned by this test.
 					unlink( $file );
 				}
 			}
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only this test's empty random directories.
-			rmdir( $root . '/ran-booster-github-example' );
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only this test's empty random directory.
 			rmdir( $root );
 		}
+	}
+
+	/** A real Core registry that owns `gh`; its bundled module must never run while the Example claims it. */
+	private function registry( ProviderSecretPolicyCatalog $policies, SecretsFile $secrets ): ProviderRegistry {
+		$evidence = $this->createStub( AuthenticatedWebhookDeliveryEvidenceReader::class );
+		return new ProviderRegistry(
+			secret_policies: $policies,
+			credential_store_factory: $secrets->credentials_for( ... ),
+			delivery_evidence_reader_factory: static fn (): AuthenticatedWebhookDeliveryEvidenceReader => $evidence,
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 15 signature and must never run here.
+			bundled_github_factory: static fn ( ProviderCredentialStore $credentials, AuthenticatedWebhookDeliveryEvidenceReader $evidence, ProviderRegistrationContext $context ): RepositoryProvider => throw new \LogicException( 'The bundled GitHub module must not run while the Example claims gh.' )
+		);
 	}
 
 	private function managed_package( string $identifier ): Package {

@@ -7,7 +7,6 @@ namespace RAN\BoosterGitHubExample;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\BoosterGitHubProvider\V1\ReleaseDeployments\WorkflowAssistance\WorkflowAssistanceState;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
-use RAN\RepositoryProvider\GitHubReplacementDeclaration;
 use RAN\RepositoryProvider\ProviderCredentialStore;
 use RAN\RepositoryProvider\ProviderRegistrationContext;
 use RAN\RepositoryProvider\ProviderRegistry;
@@ -15,7 +14,7 @@ use RAN\RepositoryProvider\RepositoryProvider;
 use ReflectionClass;
 use RuntimeException;
 
-/** One composition root; Core owns provider review, selection and credentials. */
+/** One composition root; Core owns GitHub registration, credentials and mutation authority. */
 final class Plugin {
 	public const BASENAME           = 'ran-booster-github-example/ran-booster-github-example.php';
 	public const WORKFLOW_NAMESPACE = 'github_example';
@@ -25,26 +24,20 @@ final class Plugin {
 		'ran/updater-support'         => 'RAN\\UpdaterSupport\\V1\\',
 	);
 
-	/** Register only passive metadata and an exact, delayed three-input factory. */
+	/** Claim `gh` with an exact, delayed three-input factory; Core registers it at seal. */
 	public static function declare( ProviderRegistry $registry ): void {
 		if ( null !== self::availability_error() ) {
 			return;
 		}
 		try {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read the adjacent bounded passive manifest without executing provider code or reading credentials.
-			$json     = file_get_contents( dirname( __DIR__ ) . '/ran-booster-github-example.gh-replacement.json', false, null, 0, 16385 );
-			$manifest = is_string( $json ) && strlen( $json ) <= 16384 ? json_decode( $json, true, 8, JSON_THROW_ON_ERROR ) : null;
-			if ( ! is_array( $manifest ) || array_is_list( $manifest ) ) {
-				return;
-			}
-			$registry->declare_github_replacement( new GitHubReplacementDeclaration( $manifest ), self::create( ... ) );
+			$registry->supersede_github( self::create( ... ) );
 		} catch ( \Throwable ) {
-			// Core's passive discovery retains an invalid candidate as unavailable.
+			// A refused claim leaves Core's own GitHub registration unchanged.
 			return;
 		}
 	}
 
-	/** Core invokes this factory only after exact implementation and credential consent. */
+	/** Core invokes this factory once, at seal, after every registration callback has run. */
 	public static function create(
 		ProviderCredentialStore $credentials,
 		AuthenticatedWebhookDeliveryEvidenceReader $delivery_evidence,
@@ -128,11 +121,12 @@ final class Plugin {
 
 	private static function availability_error(): ?string {
 		if ( ! defined( 'RAN_BOOSTER_PROVIDER_API_VERSION' ) || 15 !== RAN_BOOSTER_PROVIDER_API_VERSION
-			|| ! class_exists( ProviderRegistrationContext::class )
+			|| ! class_exists( ProviderRegistrationContext::class ) || ! class_exists( ProviderRegistry::class )
+			|| ! in_array( 'supersede_github', get_class_methods( ProviderRegistry::class ), true )
 			|| array() !== array_diff( array( 'begin_native_mutation', 'complete_native_mutation' ), get_class_methods( ProviderRegistrationContext::class ) ) ) {
 			return __( 'RAN Booster — GitHub Example requires compatible Booster Provider API 15 with native update checkpoints. GitHub support is already bundled with Booster.', 'ran-booster-github-example' );
 		}
-		if ( ! is_file( dirname( __DIR__ ) . '/vendor/autoload.php' ) || ! is_file( dirname( __DIR__ ) . '/qualified-provider.json' ) || ! is_file( dirname( __DIR__ ) . '/ran-booster-github-example.gh-replacement.json' ) ) {
+		if ( ! is_file( dirname( __DIR__ ) . '/vendor/autoload.php' ) || ! is_file( dirname( __DIR__ ) . '/qualified-provider.json' ) ) {
 			return __( 'RAN Booster — GitHub Example dependencies are missing. Install a complete built ZIP; GitHub support is already bundled with Booster.', 'ran-booster-github-example' );
 		}
 		return null;

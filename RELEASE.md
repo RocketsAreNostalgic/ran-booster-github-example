@@ -9,8 +9,8 @@ Follow the shared
 and [release trust policy](https://github.com/RocketsAreNostalgic/.github/blob/3f494749341f23b8c3ed1048380a5f20526f4814/docs/release/RELEASE_TRUST.md).
 
 The Example remains optional: Booster already includes GitHub support. A
-published Example ZIP does not approve an implementation or credential reuse on
-a site, and publication does not establish broader Core or operator acceptance.
+published Example ZIP does not install or activate itself on a site, and
+publication does not establish broader Core or operator acceptance.
 
 ## Versions and dependency uptake
 
@@ -68,7 +68,7 @@ contract. The archive digest and embedded commit and version must match the
 contract before installation. Each lane activates the Example and published Core
 ZIPs in disposable WordPress and checks both plugin load orders. A separate
 published-Core consumer proof uses those same genuine release bytes and the normal
-Example package for release discovery, verified installation, explicit adoption,
+Example package for release discovery, verified installation, GitHub supersession,
 consumer operations, protocol-11 shared-runtime checks and incompatible-copy refusal.
 It also prepares the locked Provider as a candidate and exercises its installed
 consumer in another disposable database; that candidate proof does not replace
