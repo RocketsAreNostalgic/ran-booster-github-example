@@ -1,9 +1,9 @@
 # RAN Booster GitHub Example
 
 This optional WordPress plugin wraps `ran/booster-github-provider`; Booster
-already includes GitHub support. Keep the public replacement contract, delayed
-factory, explicit implementation/credential consent and private workflow namespace
-intact. Core owns selection and mutation authority. Do not add a private Core
+already includes GitHub support. Keep the public `supersede_github()` claim,
+delayed factory and private workflow namespace intact. Core owns GitHub
+registration, credentials and mutation authority. Do not add a private Core
 container dependency or import Core into the distributed plugin.
 
 ## Development contract

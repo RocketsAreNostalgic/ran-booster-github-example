@@ -87,7 +87,7 @@ def significant(base_composer, head_composer, base_lock, head_lock, paths) -> bo
     if production_graph(base_lock) != production_graph(head_lock):
         return True
     return any(path.startswith(('src/', 'languages/')) or path in {
-        SLUG + '.php', 'uninstall.php', SLUG + '.gh-replacement.json',
+        SLUG + '.php', 'uninstall.php',
         'qualified-provider.json', 'scripts/build.py', 'LICENSE',
     } for path in paths)
 

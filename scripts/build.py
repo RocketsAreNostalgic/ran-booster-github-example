@@ -41,7 +41,7 @@ def build(root: Path = ROOT, candidate_provider_sha: str | None = None) -> Path:
     with tempfile.TemporaryDirectory(prefix='ran-example-build-') as directory:
         stage = Path(directory) / SLUG
         stage.mkdir()
-        for name in ['composer.json', 'composer.lock', 'ran-booster-github-example.php', 'uninstall.php', 'ran-booster-github-example.gh-replacement.json', 'qualified-provider.json', 'README.md', 'LICENSE']:
+        for name in ['composer.json', 'composer.lock', 'ran-booster-github-example.php', 'uninstall.php', 'qualified-provider.json', 'README.md', 'LICENSE']:
             source = root / name
             if not source.is_file() or source.is_symlink():
                 raise RuntimeError(f'Unowned build source: {name}')

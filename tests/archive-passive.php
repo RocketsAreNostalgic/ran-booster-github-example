@@ -6,6 +6,7 @@ namespace RAN\BoosterGitHubExample\Tests;
 
 use RAN\BoosterGitHubExample\Plugin;
 use RAN\BoosterGitHubExample\Tests\Support\ArchiveCurrentContext;
+use RAN\BoosterGitHubExample\Tests\Support\ArchiveCurrentRegistry;
 use RAN\BoosterGitHubExample\Tests\Support\ArchiveOldContext;
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Exact synthetic WordPress bootstrap boundary; no installed site is used.
@@ -17,7 +18,10 @@ if ( 'missing-core' !== ( $argv[2] ?? '' ) ) {
 	define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 15 );
 	require __DIR__ . '/Support/ArchiveOldContext.php';
 	require __DIR__ . '/Support/ArchiveCurrentContext.php';
-	class_alias( 'missing-dependencies' === ( $argv[2] ?? '' ) ? ArchiveCurrentContext::class : ArchiveOldContext::class, 'RAN\RepositoryProvider\ProviderRegistrationContext' );
+	require __DIR__ . '/Support/ArchiveCurrentRegistry.php';
+	// An old registry has the current context but lacks the beta.51 GitHub claim.
+	class_alias( 'old-host' === ( $argv[2] ?? '' ) ? ArchiveOldContext::class : ArchiveCurrentContext::class, 'RAN\RepositoryProvider\ProviderRegistrationContext' );
+	class_alias( 'missing-dependencies' === ( $argv[2] ?? '' ) ? ArchiveCurrentRegistry::class : ArchiveOldContext::class, 'RAN\RepositoryProvider\ProviderRegistry' );
 }
 $ran_booster_github_example_root = $argv[1] ?? '';
 require $ran_booster_github_example_root . '/ran-booster-github-example.php';

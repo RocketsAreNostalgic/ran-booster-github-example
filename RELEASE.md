@@ -68,7 +68,7 @@ contract. The archive digest and embedded commit and version must match the
 contract before installation. Each lane activates the Example and published Core
 ZIPs in disposable WordPress and checks both plugin load orders. A separate
 published-Core consumer proof uses those same genuine release bytes and the normal
-Example package for release discovery, verified installation, explicit adoption,
+Example package for release discovery, verified installation, GitHub supersession,
 consumer operations, protocol-11 shared-runtime checks and incompatible-copy refusal.
 It also prepares the locked Provider as a candidate and exercises its installed
 consumer in another disposable database; that candidate proof does not replace
