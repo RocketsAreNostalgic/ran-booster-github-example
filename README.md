@@ -8,8 +8,8 @@ uses to talk to a service such as GitHub. This plugin does not implement GitHub
 again. It wraps the existing `ran/booster-github-provider` Composer library and
 supplies it to Booster through `ProviderRegistry::supersede_github()`.
 
-Start with [Choose GitHub support](https://github.com/RocketsAreNostalgic/ran-booster/blob/3dd24af3147c26a13ccf179e2aa1470cef81e7d9/docs/github-provider-replacement.md)
-if you operate a site, or read the [developer contract](https://github.com/RocketsAreNostalgic/ran-booster/blob/3dd24af3147c26a13ccf179e2aa1470cef81e7d9/docs/provider-registration-and-coexistence.md#supply-github-from-a-plugin)
+Start with [Choose GitHub support](https://github.com/RocketsAreNostalgic/ran-booster/blob/1d7266ef9638bfe80e9767d3ec3b7f77163e8161/docs/github-provider-replacement.md)
+if you operate a site, or read the [developer contract](https://github.com/RocketsAreNostalgic/ran-booster/blob/1d7266ef9638bfe80e9767d3ec3b7f77163e8161/docs/provider-registration-and-coexistence.md#supply-github-from-a-plugin)
 before adapting this plugin.
 
 This example is intended for a separate WordPress test site you can discard.
@@ -43,10 +43,10 @@ outcome. The plugin does not use a private Booster container.
 ## Build and check a local ZIP
 
 Use PHP 8.2–8.5, WordPress 7.0 or newer, and a compatible Booster build
-with Provider beta.32+, Provider API 15, `supersede_github()` and the native-update
+with Provider beta.33+, Provider API 15, `supersede_github()` and the native-update
 checkpoints. Booster and Example must contain matching Provider, Release Updater
-and Updater Support files. The current qualification pairs Booster Core
-(upcoming beta.53) with genuine Release Updater beta.27 (runtime protocol 11). PHP may load either plugin's copy
+and Updater Support files. The current qualification pairs published Booster
+beta.53 with genuine Release Updater beta.27 (runtime protocol 11). PHP may load either plugin's copy
 first; Example allows reuse only when the loaded files match its recorded
 qualified dependency hashes.
 

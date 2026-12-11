@@ -2,20 +2,20 @@
     "schema": 1,
     "packages": {
         "ran/booster-github-provider": {
-            "reference": "d93ae0f1affa15353f10809d8a1b9a7761625f7c",
+            "reference": "8eee1166b43fea6f60201fc3bd625fa1f041f74b",
             "files": {
-                "composer.json": "62b8491d23463cbdae39dd9a6ea83cb3aee0fb42ee793e15010d8f123a4547e5",
+                "composer.json": "fe7e43e02e970cb21217e189b0659b6b41696fd09466ee609be7d1aaa5585b75",
                 "languages/ran-booster-github-provider.pot": "60273636513a1fb3fe837b9ae88697ae8e51d9a144f07e5956f5f8360633a5fe",
                 "src/CredentialPolicy.php": "b8f53e3c9b91773916747e517d84167e0f72c28d60254c0c20b9405ee466498d",
                 "src/Diagnostics.php": "8534fadebdf5ac39d21c2c7cbb77b566bdb2a4c8454d19fbef5b4bc04d03e5ec",
                 "src/GitHubDocumentation.php": "eef3eba0ab82f97e2fe97181ed99ec551a40579c1782d2205014e210af02f531",
                 "src/GitHubHttpClient.php": "9578f85b1b7eb56c7a39e3ebead3a8ac55a1e567a99dab45b6a738967bbe88e1",
-                "src/GitHubProvider.php": "50a134d65145674b9b4e709c6e1084c08d01c5b9d93f3ecfa85aaa66233bb05a",
+                "src/GitHubProvider.php": "c69e7eeb5c4bb0b48849aab801264da4285a1cf01036c6db5f895f236a2512b6",
                 "src/GitHubReleaseArtifact.php": "e5491a561884a7cbbc9cbf693225f23fc7c26c5fdefc7a79d29d72372267acd8",
-                "src/GitHubReleaseNativeTarget.php": "205d017106e92b5c5b40ba23f34b9963ac827d9f224101a4b70ef0e5c6bb0bf4",
+                "src/GitHubReleaseNativeTarget.php": "00bfb769829c9fa19a066827a98fcc002ada32dd002e2c8c9ee037bffc309fc1",
                 "src/GitHubRepositoryIdentity.php": "d19cb1d4e404e1bdf44d97c76ce6c597da8e0d447d465637aabfa1722e223d04",
                 "src/GitHubTranslations.php": "7d666f633720ea4e8aa26a0e70915b8dcbc3c788c153550c79dc2907447d78ca",
-                "src/RepositoryBrowser.php": "418e494c2a47cf4f572cde82d250acffaf069ebd0c6b2bbf19afec84c747b7ae",
+                "src/RepositoryBrowser.php": "ffc43dd28cc2ec8c8250fd1efc5bfc3a9ab3f1da7250a87dbc22cdf77e847bd8",
                 "src/RepositoryWebhookClient.php": "43ab12bedd21b28b4998c30672cb8fcc6b189fc011f1bc2de7a98d6deaff1c66",
                 "src/WebhookNormalizer.php": "34dd14949d61bc30dbfdf8807215f8b697cc7d75f66ed9417deb3fd815e0d27e",
                 "src/WebhookPolicy.php": "404e691eefc936d5c34baa03f3c50c529b54fa4ab346bf57de561cde2684d81c"
