@@ -29,11 +29,11 @@ msgstr ""
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
-#: src/Plugin.php:127
+#: src/Plugin.php:119
 msgid "RAN Booster — GitHub Example requires compatible Booster Provider API 15 with native update checkpoints. GitHub support is already bundled with Booster."
 msgstr ""
 
-#: src/Plugin.php:130
+#: src/Plugin.php:122
 msgid "RAN Booster — GitHub Example dependencies are missing. Install a complete built ZIP; GitHub support is already bundled with Booster."
 msgstr ""
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace RAN\BoosterGitHubExample;
 
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
-use RAN\BoosterGitHubProvider\V1\ReleaseDeployments\WorkflowAssistance\WorkflowAssistanceState;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
 use RAN\RepositoryProvider\ProviderCredentialStore;
 use RAN\RepositoryProvider\ProviderRegistrationContext;
@@ -16,9 +15,8 @@ use RuntimeException;
 
 /** One composition root; Core owns GitHub registration, credentials and mutation authority. */
 final class Plugin {
-	public const BASENAME           = 'ran-booster-github-example/ran-booster-github-example.php';
-	public const WORKFLOW_NAMESPACE = 'github_example';
-	private const PACKAGES          = array(
+	public const BASENAME  = 'ran-booster-github-example/ran-booster-github-example.php';
+	private const PACKAGES = array(
 		'ran/booster-github-provider' => 'RAN\\BoosterGitHubProvider\\V1\\',
 		'ran/wp-release-updater'      => 'RAN\\WPReleaseUpdater\\V1\\',
 		'ran/updater-support'         => 'RAN\\UpdaterSupport\\V1\\',
@@ -59,8 +57,7 @@ final class Plugin {
 			$context->maximum_artifact_bytes( ... ),
 			$context->operation_allowed( ... ),
 			$context->begin_native_mutation( ... ),
-			$context->complete_native_mutation( ... ),
-			self::WORKFLOW_NAMESPACE
+			$context->complete_native_mutation( ... )
 		);
 	}
 
@@ -91,7 +88,7 @@ final class Plugin {
 		self::assert_loaded_copies( $qualified );
 	}
 
-	/** Deactivation deliberately has no cleanup hook. */
+	/** Deactivation deliberately has no cleanup hook; uninstall verifies ownership without mutating Booster state. */
 	public static function uninstall(): bool {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) || self::BASENAME !== WP_UNINSTALL_PLUGIN
 			|| ! defined( 'WP_PLUGIN_DIR' ) || is_link( WP_PLUGIN_DIR . '/ran-booster-github-example' )
@@ -101,12 +98,7 @@ final class Plugin {
 		try {
 			$qualified = self::qualified_packages();
 			self::assert_loaded_copies( $qualified );
-			// Cleanup needs only the standalone state owner, never Core or a provider factory.
-			if ( ! class_exists( WorkflowAssistanceState::class, false ) ) {
-				require_once dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/ReleaseDeployments/WorkflowAssistance/WorkflowAssistanceState.php';
-			}
-			$state = new WorkflowAssistanceState( self::WORKFLOW_NAMESPACE );
-			return $state->remove_ephemeral_state() && $state->remove_durable_state();
+			return true;
 		} catch ( \Throwable ) {
 			return false;
 		}

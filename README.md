@@ -8,8 +8,8 @@ uses to talk to a service such as GitHub. This plugin does not implement GitHub
 again. It wraps the existing `ran/booster-github-provider` Composer library and
 supplies it to Booster through `ProviderRegistry::supersede_github()`.
 
-Start with [Choose GitHub support](https://github.com/RocketsAreNostalgic/ran-booster/blob/3dd24af3147c26a13ccf179e2aa1470cef81e7d9/docs/github-provider-replacement.md)
-if you operate a site, or read the [developer contract](https://github.com/RocketsAreNostalgic/ran-booster/blob/3dd24af3147c26a13ccf179e2aa1470cef81e7d9/docs/provider-registration-and-coexistence.md#supply-github-from-a-plugin)
+Start with [Choose GitHub support](https://github.com/RocketsAreNostalgic/ran-booster/blob/1d7266ef9638bfe80e9767d3ec3b7f77163e8161/docs/github-provider-replacement.md)
+if you operate a site, or read the [developer contract](https://github.com/RocketsAreNostalgic/ran-booster/blob/1d7266ef9638bfe80e9767d3ec3b7f77163e8161/docs/provider-registration-and-coexistence.md#supply-github-from-a-plugin)
 before adapting this plugin.
 
 This example is intended for a separate WordPress test site you can discard.
@@ -43,10 +43,10 @@ outcome. The plugin does not use a private Booster container.
 ## Build and check a local ZIP
 
 Use PHP 8.2–8.5, WordPress 7.0 or newer, and a compatible Booster build
-with Provider beta.30, Provider API 15, `supersede_github()` and the native-update
+with Provider beta.33+, Provider API 15, `supersede_github()` and the native-update
 checkpoints. Booster and Example must contain matching Provider, Release Updater
 and Updater Support files. The current qualification pairs published Booster
-beta.51 with genuine Release Updater beta.26 (runtime protocol 11). PHP may load either plugin's copy
+beta.53 with genuine Release Updater beta.27 (runtime protocol 11). PHP may load either plugin's copy
 first; Example allows reuse only when the loaded files match its recorded
 qualified dependency hashes.
 
@@ -105,33 +105,24 @@ active and other GitHub plugins inactive, then activate the Example. Booster's
 GitHub page and Overview name the Example as the supplier. To return to bundled
 GitHub, deactivate the Example.
 
-## Private workflow state and uninstall
+## Uninstall
 
-This example passes `github_example`, a fixed prefix (namespace) for its local
-workflow setup records and review previews, to the library. Temporary locks and
-cleanup also use that namespace. Deactivation keeps the state so an administrator
-can return to the same implementation later. Changing the namespace starts a
-different store; it does not migrate or discover old records.
+This example owns no persisted WordPress options, transients or database tables.
+Deactivation keeps Booster state unchanged so an administrator can return to
+bundled GitHub or re-enable this plugin later.
 
 Uninstall checks the expected plugin name and resolved path, rejects symlinked
-development directories, and checks files against recorded hashes. It removes
-only this namespace's saved records, preview index, and previews. It does not
-delete Booster credentials, packages, history, bundled state, or remote workflows
-and webhooks. If ownership or cleanup is uncertain, it retains state instead.
+development directories, and checks files against recorded hashes. It does not
+delete Booster credentials, packages, history, bundled state, or remote webhooks.
+If ownership verification is uncertain, it refuses without mutating state.
 Run uninstall only on copied plugin files in a separate test site.
-
-An empty local store does not prove that a remote repository is empty. The
-library still checks repository identity, workflow and path conflicts, and the
-result of uncertain writes before retrying. It cannot reconstruct every earlier
-draft setup pull request, and it does not promise that a new setup produces no
-additional drafts.
 
 ## Transporter scope
 
 Transporter moves supported managed-package records and explicitly chosen
 Booster-held credentials through an available, compatible provider. It does not
-install this Example at a destination or move private workflow records, previews,
-locks, external credentials, or remote webhook configuration.
+install this Example at a destination or move external credentials or remote
+webhook configuration.
 
 ## Test an unreleased Provider candidate
 
@@ -170,9 +161,7 @@ These names appear in more than one file. Change them as a set.
 1. **Plugin file.** Rename `ran-booster-github-example.php` and update its
    WordPress header. Booster names the supplier after the plugin directory that
    defines the `Plugin::create()` factory, so keep the factory inside it.
-2. **Runtime identity.** Update `Plugin::BASENAME` and choose a distinct,
-   stable `Plugin::WORKFLOW_NAMESPACE`. Keep the namespace responsible only for
-   its own records, previews, locks, and cleanup. In `Plugin::uninstall()`, keep
+2. **Runtime identity.** Update `Plugin::BASENAME`. In `Plugin::uninstall()`, keep
    the hard-coded `WP_PLUGIN_DIR` directory and resolved main-file path aligned
    with the exact basename, while retaining the symlink guards.
 3. **PHP and Composer names.** When changing the PHP namespace, update the

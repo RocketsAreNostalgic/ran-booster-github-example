@@ -9,7 +9,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use RAN\BoosterGitHubExample\Plugin;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
-use RAN\BoosterGitHubProvider\V1\ReleaseDeployments\WorkflowAssistance\WorkflowAssistanceState;
 use RAN\ManagedRepository;
 use RAN\Package;
 use RAN\PackageSource;
@@ -69,12 +68,10 @@ final class TransporterTest extends TestCase {
 			$themes  = $this->createStub( ThemeRepository::class );
 			$plugins->method( 'all_deployment_plugins' )->willReturn( array( $this->managed_package( 'example/example.php' ) ) );
 			$themes->method( 'all_deployment_themes' )->willReturn( array( $this->managed_package( 'example-theme' ) ) );
-			$private_state = array();
-			foreach ( array( new WorkflowAssistanceState(), new WorkflowAssistanceState( Plugin::WORKFLOW_NAMESPACE ) ) as $state ) {
-				$private_state[ $state->setup_option() ] = 'workflow-record-canary';
-				$private_state[ '_transient_' . $state->preview_prefix() . str_repeat( 'a', 32 ) ] = 'workflow-preview-canary';
-			}
-			$private_state['ran_booster_gh_wf_github_example_preview_keys'] = 'workflow-index-canary';
+			$private_state = array(
+				'ran_booster_unrelated_option' => 'unrelated-option-canary',
+				'ran_booster_activity'         => 'activity-canary',
+			);
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Populate Core's existing isolated option fixture to detect private-state export or mutation.
 			$GLOBALS['ran_booster_storage_test_options'] = $private_state;
 			$exporter                                    = new ManagedPackageBlueprintExporter( $plugins, $themes, $secrets );
