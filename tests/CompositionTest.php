@@ -8,11 +8,23 @@ use PHPUnit\Framework\TestCase;
 use RAN\BoosterGitHubExample\Plugin;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
+use RAN\RepositoryProvider\CredentialValidator;
+use RAN\RepositoryProvider\CredentialedPublicRepositoryBrowser;
+use RAN\RepositoryProvider\ProviderCredentialPolicySupplier;
 use RAN\RepositoryProvider\ProviderCredentialStore;
 use RAN\RepositoryProvider\ProviderRegistrationContext;
 use RAN\RepositoryProvider\ProviderRegistry;
+use RAN\RepositoryProvider\RepositoryPathInspector;
 use RAN\RepositoryProvider\RepositoryProvider;
+use RAN\RepositoryProvider\RepositoryReleaseAcquirer;
+use RAN\RepositoryProvider\RepositoryReleaseCandidateListing;
+use RAN\RepositoryProvider\RepositoryReleaseInspector;
+use RAN\RepositoryProvider\RepositoryReleaseMetadata;
+use RAN\RepositoryProvider\RepositoryReleaseNativeTargets;
+use RAN\RepositoryProvider\RepositoryWebhookLifecycle;
+use RAN\RepositoryProvider\RepositoryWebhookSettingsLink;
 use RAN\RepositoryProvider\UnknownProvider;
+use RAN\RepositoryProvider\WebhookNormalizer;
 
 final class CompositionTest extends TestCase {
 	private int $bundled_calls = 0;
@@ -47,9 +59,23 @@ final class CompositionTest extends TestCase {
 		self::assertSame( 0, $this->bundled_calls );
 		self::assertSame( 1, $disclosures );
 		self::assertSame( 0, $limit_reads );
-		foreach ( GitHubProvider::compatibility_contract()['facets'] as $facet ) {
-			self::assertTrue( is_a( $provider, $facet ) );
-		}
+		$facets = array(
+			RepositoryProvider::class,
+			RepositoryPathInspector::class,
+			CredentialValidator::class,
+			CredentialedPublicRepositoryBrowser::class,
+			WebhookNormalizer::class,
+			ProviderCredentialPolicySupplier::class,
+			RepositoryWebhookSettingsLink::class,
+			RepositoryWebhookLifecycle::class,
+			RepositoryReleaseMetadata::class,
+			RepositoryReleaseCandidateListing::class,
+			RepositoryReleaseInspector::class,
+			RepositoryReleaseAcquirer::class,
+			RepositoryReleaseNativeTargets::class,
+		);
+		$actual = array_values( class_implements( $provider ) );
+		self::assertSame( array(), array_diff( $facets, $actual ) );
 		self::assertSame( 'gh', $provider->get_metadata()->code->value );
 		$allowed['allowed'] = false;
 		$this->expectException( \RuntimeException::class );

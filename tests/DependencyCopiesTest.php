@@ -13,22 +13,22 @@ use RAN\RepositoryProvider\ProviderCredentialStore;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
 use RAN\RepositoryProvider\ProviderRegistrationContext;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
-use RAN\BoosterGitHubProvider\V1\ReleaseDeployments\WorkflowAssistance\WorkflowAssistanceState;
+use RAN\BoosterGitHubProvider\V1\GitHubRepositoryIdentity;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState( false )]
 final class DependencyCopiesTest extends TestCase {
 	public function test_example_first_loads_the_exact_qualified_library_bytes(): void {
-		self::assertFalse( class_exists( WorkflowAssistanceState::class, false ) );
+		self::assertFalse( class_exists( GitHubRepositoryIdentity::class, false ) );
 		Plugin::load_dependencies();
 		$provider = $this->aggregate();
 		$core     = getenv( 'RAN_BOOSTER_CORE_PATH' );
 		self::assertIsString( $core );
 		require $core . '/autoload.php';
-		self::assertSame( 15, GitHubProvider::compatibility_contract()['provider_api_version'] );
+		self::assertSame( 'gh', $provider->get_metadata()->code->value );
 		self::assertSame( realpath( dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/GitHubProvider.php' ), ( new \ReflectionClass( $provider ) )->getFileName() );
-		$reflection = new \ReflectionClass( WorkflowAssistanceState::class );
-		self::assertSame( realpath( dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/ReleaseDeployments/WorkflowAssistance/WorkflowAssistanceState.php' ), $reflection->getFileName() );
+		$reflection = new \ReflectionClass( GitHubRepositoryIdentity::class );
+		self::assertSame( realpath( dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/GitHubRepositoryIdentity.php' ), $reflection->getFileName() );
 	}
 
 	public function test_core_bootstrap_first_reuses_the_exact_assembled_provider_copy(): void {
@@ -38,7 +38,7 @@ final class DependencyCopiesTest extends TestCase {
 		self::assertIsString( $source );
 		self::assertSame( hash_file( 'sha256', dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/GitHubProvider.php' ), hash_file( 'sha256', $source ) );
 		require $source;
-		self::assertSame( 15, \RAN\BoosterGitHubProvider\V1\GitHubProvider::compatibility_contract()['provider_api_version'] );
+		self::assertTrue( class_exists( GitHubProvider::class, false ) );
 		Plugin::load_dependencies();
 		$reflection = new \ReflectionClass( \RAN\BoosterGitHubProvider\V1\GitHubProvider::class );
 		self::assertSame( $source, $reflection->getFileName() );
@@ -88,15 +88,15 @@ final class DependencyCopiesTest extends TestCase {
 		Plugin::load_dependencies();
 	}
 
-	public function test_identical_already_loaded_state_from_another_copy_is_reused(): void {
-		$source = dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/ReleaseDeployments/WorkflowAssistance/WorkflowAssistanceState.php';
+	public function test_identical_already_loaded_helper_from_another_copy_is_reused(): void {
+		$source = dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/src/GitHubRepositoryIdentity.php';
 		$copy   = tempnam( sys_get_temp_dir(), 'ran-qualified-copy-' );
 		self::assertIsString( $copy );
 		copy( $source, $copy );
 		try {
 			require $copy;
 			Plugin::load_dependencies();
-			$reflection = new \ReflectionClass( WorkflowAssistanceState::class );
+			$reflection = new \ReflectionClass( GitHubRepositoryIdentity::class );
 			self::assertSame( $copy, $reflection->getFileName() );
 			self::assertSame( hash_file( 'sha256', $source ), hash_file( 'sha256', $copy ) );
 		} finally {
@@ -128,7 +128,7 @@ final class DependencyCopiesTest extends TestCase {
 			} catch ( \RuntimeException $error ) {
 				self::assertStringContainsString( 'incompatible', $error->getMessage() );
 			}
-			self::assertFalse( class_exists( WorkflowAssistanceState::class, false ) );
+			self::assertFalse( class_exists( GitHubRepositoryIdentity::class, false ) );
 		} finally {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Delete only the random synthetic dependency fixture created by this test.
 			unlink( $fixture );

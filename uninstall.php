@@ -1,5 +1,5 @@
 <?php
-/** Remove only demonstrably owned example workflow state. */
+/** Verify uninstall ownership without mutating Booster state. */
 declare(strict_types=1);
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
