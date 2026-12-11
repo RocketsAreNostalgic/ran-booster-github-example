@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/RocketsAreNostalgic/ran-booster-github-example/compare/v0.3.0...v0.4.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** requires ran/booster-github-provider v1.0.0-beta.32 or later (without WorkflowAssistanceState or workflow-namespace argument) and removes Plugin::WORKFLOW_NAMESPACE.
+
+### Bug Fixes
+
+* **deps:** adopt beta.53 host contract and provider beta.33 ([#22](https://github.com/RocketsAreNostalgic/ran-booster-github-example/issues/22)) ([f978f6d](https://github.com/RocketsAreNostalgic/ran-booster-github-example/commit/f978f6dc0f34432b33fa78e345d516879de0c41a))
+
 ## [0.3.0](https://github.com/RocketsAreNostalgic/ran-booster-github-example/compare/v0.2.3...v0.3.0) (2026-11-29)
 
 
