@@ -9,20 +9,15 @@ use RAN\BoosterGitHubExample\Plugin;
 use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
 use RAN\RepositoryProvider\CredentialValidator;
-use RAN\RepositoryProvider\CredentialedPublicRepositoryBrowser;
 use RAN\RepositoryProvider\ProviderCredentialPolicySupplier;
 use RAN\RepositoryProvider\ProviderCredentialStore;
 use RAN\RepositoryProvider\ProviderRegistrationContext;
 use RAN\RepositoryProvider\ProviderRegistry;
+use RAN\RepositoryProvider\RepositoryBrowser;
 use RAN\RepositoryProvider\RepositoryPathInspector;
 use RAN\RepositoryProvider\RepositoryProvider;
-use RAN\RepositoryProvider\RepositoryReleaseAcquirer;
-use RAN\RepositoryProvider\RepositoryReleaseCandidateListing;
-use RAN\RepositoryProvider\RepositoryReleaseInspector;
-use RAN\RepositoryProvider\RepositoryReleaseMetadata;
-use RAN\RepositoryProvider\RepositoryReleaseNativeTargets;
+use RAN\RepositoryProvider\RepositoryReleaseSupport;
 use RAN\RepositoryProvider\RepositoryWebhookLifecycle;
-use RAN\RepositoryProvider\RepositoryWebhookSettingsLink;
 use RAN\RepositoryProvider\UnknownProvider;
 use RAN\RepositoryProvider\WebhookNormalizer;
 
@@ -63,16 +58,11 @@ final class CompositionTest extends TestCase {
 			RepositoryProvider::class,
 			RepositoryPathInspector::class,
 			CredentialValidator::class,
-			CredentialedPublicRepositoryBrowser::class,
+			RepositoryBrowser::class,
 			WebhookNormalizer::class,
 			ProviderCredentialPolicySupplier::class,
-			RepositoryWebhookSettingsLink::class,
 			RepositoryWebhookLifecycle::class,
-			RepositoryReleaseMetadata::class,
-			RepositoryReleaseCandidateListing::class,
-			RepositoryReleaseInspector::class,
-			RepositoryReleaseAcquirer::class,
-			RepositoryReleaseNativeTargets::class,
+			RepositoryReleaseSupport::class,
 		);
 		$actual = array_values( class_implements( $provider ) );
 		self::assertSame( array(), array_diff( $facets, $actual ) );
@@ -108,7 +98,7 @@ final class CompositionTest extends TestCase {
 			credential_store_factory: $credentials,
 			delivery_evidence_reader_factory: static fn (): AuthenticatedWebhookDeliveryEvidenceReader => $evidence,
 			registration_context: $context,
-			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 15 signature; a claim must replace it, so it only counts calls.
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 16 signature; a claim must replace it, so it only counts calls.
 			bundled_github_factory: function ( ProviderCredentialStore $credentials, AuthenticatedWebhookDeliveryEvidenceReader $evidence, ProviderRegistrationContext $context ): RepositoryProvider {
 				++$this->bundled_calls;
 				throw new \LogicException( 'The bundled GitHub module must not run while the Example claims gh.' );
