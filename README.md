@@ -42,7 +42,7 @@ outcome. The plugin does not use a private Booster container.
 
 ## Build and check a local ZIP
 
-Use PHP 8.2–8.5, WordPress 7.0 or newer, and a compatible Booster build
+Use PHP 8.3–8.5, WordPress 7.0 or newer, and a compatible Booster build
 with Provider beta.33+, Provider API 15, `supersede_github()` and the native-update
 checkpoints. Booster and Example must contain matching Provider, Release Updater
 and Updater Support files. The current qualification pairs published Booster

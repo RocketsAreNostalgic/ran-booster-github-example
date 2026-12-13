@@ -28,7 +28,8 @@ require $ran_booster_github_example_root . '/ran-booster-github-example.php';
 if ( array( 'ran_booster_register_providers', 'admin_notices' ) !== $GLOBALS['ran_booster_github_example_hooks'] ) {
 	throw new \RuntimeException( 'Unexpected plugin hooks.' );
 }
-if ( class_exists( 'RAN\BoosterGitHubProvider\V1\GitHubProvider', false ) ) {
+if ( class_exists( 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider', false )
+	|| class_exists( 'RAN\\BoosterGitHubProvider\\V1\\GitHubProvider', false ) ) {
 	throw new \RuntimeException( 'Passive entry executed the provider.' );
 }
 ob_start();

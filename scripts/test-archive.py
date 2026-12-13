@@ -27,6 +27,18 @@ with zipfile.ZipFile(archive) as bundle:
     assert catalog_name in names
     assert hashlib.sha256(bundle.read(catalog_name)).hexdigest() == expected_catalog_hash
     assert b'X-Domain: ran-booster-github-provider' in bundle.read(catalog_name)
+    provider_php = bundle.read('ran-booster-github-example/vendor/ran/booster-github-provider/src/GitHubProvider.php').decode('utf-8')
+    assert 'namespace RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1;' in provider_php
+    assert 'RAN\\BoosterGitHubProvider\\V1' not in provider_php
+    support_php = bundle.read('ran-booster-github-example/vendor/ran/updater-support/src/RepositoryRelativePath.php').decode('utf-8')
+    assert 'namespace RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1;' in support_php
+    assert 'RAN\\UpdaterSupport\\V1' not in support_php
+    for autoload_name in ('autoload_psr4.php', 'autoload_static.php'):
+        autoload_php = bundle.read('ran-booster-github-example/vendor/composer/' + autoload_name).decode('utf-8')
+        assert 'RAN\\\\BoosterGitHubExample\\\\Vendor\\\\BoosterGitHubProvider\\\\V1\\\\' in autoload_php
+        assert 'RAN\\\\BoosterGitHubExample\\\\Vendor\\\\UpdaterSupport\\\\V1\\\\' in autoload_php
+        assert 'RAN\\\\BoosterGitHubProvider\\\\V1\\\\' not in autoload_php
+        assert 'RAN\\\\UpdaterSupport\\\\V1\\\\' not in autoload_php
     for scenario in ['missing-core', 'old-host', 'old-registry', 'missing-dependencies']:
         with tempfile.TemporaryDirectory(prefix='ran-example-passive-test-') as directory:
             root = Path(directory)

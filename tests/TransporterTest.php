@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use RAN\BoosterGitHubExample\Plugin;
-use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\ManagedRepository;
 use RAN\Package;
 use RAN\PackageSource;
@@ -50,9 +49,10 @@ final class TransporterTest extends TestCase {
 			$registry = $this->registry( $policies, $secrets );
 			Plugin::declare( $registry );
 			$registry->seal();
-			self::assertInstanceOf( GitHubProvider::class, $registry->get( 'gh' ) );
+			self::assertSame( 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider', $registry->get( 'gh' )::class );
 			self::assertSame( 'ran-booster-github-example', $registry->github_supplier() );
 			require_once $core . '/tests/RepositoryProvider/Support/RepositoryResolverWordPressFunctions.php';
+			require_once __DIR__ . '/Support/PrefixedRepositoryResolverWordPressFunctions.php';
 			$token = 'ghp_' . str_repeat( 'a', 40 );
 			$secrets->save_credential(
 				'gh',

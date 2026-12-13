@@ -9,7 +9,7 @@ container dependency or import Core into the distributed plugin.
 ## Development contract
 
 - Quality profile: `wordpress-plugin`, with a PHP-only source surface.
-- WordPress 7.0; PHP 8.2–8.5 (`>=8.2 <8.6`); Composer 2; Python 3.10+;
+- WordPress 7.0; PHP 8.3+ (`^8.3`); Composer 2; Python 3.10+;
   WP-CLI 2.12.0 for gettext generation and disposable installation checks.
 - Install from `composer.lock`. Keep PHP declarations, compatibility rules,
   PHPStan semantics, documentation and CI aligned. Do not delete the lock or

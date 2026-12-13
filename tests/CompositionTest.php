@@ -6,7 +6,6 @@ namespace RAN\BoosterGitHubExample\Tests;
 
 use PHPUnit\Framework\TestCase;
 use RAN\BoosterGitHubExample\Plugin;
-use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
 use RAN\RepositoryProvider\CredentialValidator;
 use RAN\RepositoryProvider\ProviderCredentialPolicySupplier;
@@ -49,7 +48,7 @@ final class CompositionTest extends TestCase {
 		self::assertSame( array( 'ran-booster-github-example' ), $registry->github_claimants() );
 		$registry->seal();
 		$provider = $registry->get( 'gh' );
-		self::assertInstanceOf( GitHubProvider::class, $provider );
+		self::assertSame( 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider', $provider::class );
 		self::assertSame( 'ran-booster-github-example', $registry->github_supplier() );
 		self::assertSame( 0, $this->bundled_calls );
 		self::assertSame( 1, $disclosures );

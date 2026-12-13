@@ -15,6 +15,66 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 SLUG = 'ran-booster-github-example'
 RUNTIME = {'ran/booster-github-provider', 'ran/updater-support', 'ran/wp-release-updater'}
+PREFIX_MAP = (
+    ('RAN\\BoosterGitHubProvider\\V1', 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1'),
+    ('RAN\\UpdaterSupport\\V1', 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1'),
+)
+PREFIXED_PACKAGES = {
+    'ran/booster-github-provider': ('RAN\\BoosterGitHubProvider\\V1\\', 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\'),
+    'ran/updater-support': ('RAN\\UpdaterSupport\\V1\\', 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1\\'),
+}
+
+
+def prefix_stage_dependencies(stage: Path, command: list[str], env: dict[str, str]) -> None:
+    for package_name, (old_psr4, new_psr4) in PREFIXED_PACKAGES.items():
+        source_dir = stage / 'vendor' / package_name / 'src'
+        old_ns = old_psr4.rstrip('\\')
+        new_ns = new_psr4.rstrip('\\')
+        for php_file in sorted(source_dir.rglob('*.php')):
+            if php_file.is_symlink() or not php_file.is_file():
+                raise RuntimeError(f'Unexpected symlinked or non-regular prefixed source: {php_file}')
+            original = php_file.read_text(encoding='utf-8')
+            rewritten = original
+            for source_prefix, target_prefix in PREFIX_MAP:
+                rewritten = rewritten.replace(source_prefix, target_prefix)
+            if old_ns in rewritten or new_ns not in rewritten:
+                raise RuntimeError(f'Failed to prefix bundled namespace cleanly: {php_file}')
+            php_file.write_text(rewritten, encoding='utf-8')
+    installed_path = stage / 'vendor/composer/installed.json'
+    installed = json.loads(installed_path.read_text(encoding='utf-8'))
+    for package in installed['packages']:
+        mapping = PREFIXED_PACKAGES.get(package['name'])
+        if mapping is None:
+            continue
+        old_psr4, new_psr4 = mapping
+        psr4 = package.get('autoload', {}).get('psr-4')
+        if not isinstance(psr4, dict) or old_psr4 not in psr4:
+            raise RuntimeError(f'Unexpected PSR-4 autoload metadata for {package["name"]}')
+        target_dir = psr4.pop(old_psr4)
+        psr4[new_psr4] = target_dir
+    installed_path.write_text(json.dumps(installed, indent=4) + '\n', encoding='utf-8')
+    subprocess.run(command + ['dump-autoload', '--working-dir=' + str(stage), '--no-dev', '--no-scripts', '--no-plugins', '--no-interaction', '--quiet'], env=env, check=True)
+    for autoload_name in ('autoload_psr4.php', 'autoload_static.php'):
+        autoload_text = (stage / 'vendor/composer' / autoload_name).read_text(encoding='utf-8')
+        for old_psr4, new_psr4 in PREFIXED_PACKAGES.values():
+            old_php = old_psr4.replace('\\', '\\\\')
+            new_php = new_psr4.replace('\\', '\\\\')
+            if old_php in autoload_text or new_php not in autoload_text:
+                raise RuntimeError(f'Prefixed Composer autoloader verification failed for {autoload_name}')
+    qualified_path = stage / 'qualified-provider.json'
+    qualified = json.loads(qualified_path.read_text(encoding='utf-8'))
+    for package_name in PREFIXED_PACKAGES:
+        package_root = stage / 'vendor' / package_name
+        files = qualified['packages'][package_name]['files']
+        for relative in list(files):
+            target = package_root / relative
+            if target.is_symlink() or not target.is_file():
+                raise RuntimeError(f'Missing prefixed qualified file: {package_name}/{relative}')
+            files[relative] = hashlib.sha256(target.read_bytes()).hexdigest()
+    serialized = json.dumps(qualified, indent=4) + '\n'
+    if len(serialized.encode('utf-8')) > 65536:
+        raise RuntimeError('Prefixed qualification manifest exceeds its byte bound')
+    qualified_path.write_text(serialized, encoding='utf-8')
 
 
 def build(root: Path = ROOT, candidate_provider_sha: str | None = None) -> Path:
@@ -73,6 +133,7 @@ def build(root: Path = ROOT, candidate_provider_sha: str | None = None) -> Path:
         bin_dir = stage / 'vendor/bin'
         if bin_dir.exists():
             shutil.rmtree(bin_dir)
+        prefix_stage_dependencies(stage, command, env)
         suffix = '' if candidate_provider_sha is None else '-candidate-' + candidate_provider_sha
         output = root / 'dist' / (SLUG + suffix + '.zip')
         output.parent.mkdir(exist_ok=True)

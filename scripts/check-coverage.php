@@ -55,7 +55,7 @@ function check_coverage( string $root ): void {
 	foreach ( $xml->getElementsByTagName( 'config' ) as $node ) {
 		$configurations[] = $node->getAttribute( 'name' ) . ':' . $node->getAttribute( 'value' );
 	}
-	if ( array( 'basepath:.', 'extensions:php', ':sp' ) !== $arguments || array( 'minimum_wp_version:7.0', 'testVersion:8.2-8.5' ) !== $configurations ) {
+	if ( array( 'basepath:.', 'extensions:php', ':sp' ) !== $arguments || array( 'minimum_wp_version:7.0', 'testVersion:8.3-' ) !== $configurations ) {
 		throw new RuntimeException( 'Review changed checker arguments or supported compatibility boundaries.' );
 	}
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read local command metadata as data; never execute commands from it.
@@ -69,7 +69,7 @@ function check_coverage( string $root ): void {
 	$config = ( new \PHPStan\DependencyInjection\NeonAdapter( array() ) )->load( $root . '/phpstan.neon' );
 	if ( array( 'vendor/szepeviktor/phpstan-wordpress/extension.neon' ) !== ( $config['includes'] ?? null )
 		|| 8 !== ( $config['parameters']['level'] ?? null )
-		|| 80200 !== ( $config['parameters']['phpVersion'] ?? null )
+		|| 80300 !== ( $config['parameters']['phpVersion'] ?? null )
 		|| false !== ( $config['parameters']['treatPhpDocTypesAsCertain'] ?? null )
 		|| isset( $config['parameters']['bootstrapFiles'] )
 		|| array( '.' ) !== ( $config['parameters']['paths'] ?? null )

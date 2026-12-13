@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace RAN\BoosterGitHubExample;
 
-use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\RepositoryProvider\AuthenticatedWebhookDeliveryEvidenceReader;
 use RAN\RepositoryProvider\ProviderCredentialStore;
 use RAN\RepositoryProvider\ProviderRegistrationContext;
@@ -17,9 +16,9 @@ use RuntimeException;
 final class Plugin {
 	public const BASENAME  = 'ran-booster-github-example/ran-booster-github-example.php';
 	private const PACKAGES = array(
-		'ran/booster-github-provider' => 'RAN\\BoosterGitHubProvider\\V1\\',
+		'ran/booster-github-provider' => 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\',
 		'ran/wp-release-updater'      => 'RAN\\WPReleaseUpdater\\V1\\',
-		'ran/updater-support'         => 'RAN\\UpdaterSupport\\V1\\',
+		'ran/updater-support'         => 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1\\',
 	);
 
 	/** Claim `gh` with an exact, delayed three-input factory; Core registers it at seal. */
@@ -50,7 +49,11 @@ final class Plugin {
 		if ( ! is_object( $registrar ) ) {
 			throw new RuntimeException( 'The GitHub Example updater is unavailable.' );
 		}
-		return GitHubProvider::create(
+		$create = array( self::PACKAGES['ran/booster-github-provider'] . 'GitHubProvider', 'create' );
+		if ( ! is_callable( $create ) ) {
+			throw new RuntimeException( 'The qualified GitHub provider is unavailable.' );
+		}
+		$provider = $create(
 			$credentials,
 			$delivery_evidence,
 			$registrar,
@@ -59,6 +62,10 @@ final class Plugin {
 			$context->begin_native_mutation( ... ),
 			$context->complete_native_mutation( ... )
 		);
+		if ( ! $provider instanceof RepositoryProvider ) {
+			throw new RuntimeException( 'The qualified GitHub provider returned an invalid instance.' );
+		}
+		return $provider;
 	}
 
 	/** Refuse mixed dependency bytes before executing any selected provider factory. */

@@ -22,7 +22,7 @@
     }
   ],
   "require": {
-    "php": ">=8.2 <8.6",
+    "php": "^8.3",
     "ran/booster-github-provider": "~1.0.0-beta.34",
     "ran/updater-support": "~1.0.0-beta.13",
     "ran/wp-release-updater": "~1.0.0-beta.29"
@@ -94,7 +94,7 @@
   },
   "config": {
     "platform": {
-      "php": "8.2.0"
+      "php": "8.3.0"
     },
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true

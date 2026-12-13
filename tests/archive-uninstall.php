@@ -29,6 +29,8 @@ if ( in_array( $argv[2] ?? '', array( 'modified-copy', 'wrong-invocation', 'wron
 if ( ! $ran_booster_github_example_result ) {
 	throw new \RuntimeException( 'Owned example uninstall verification failed.' );
 }
-if ( class_exists( 'RAN\\BoosterGitHubProvider\\V1\\GitHubProvider', false ) || class_exists( 'RAN\\RepositoryProvider\\ProviderRegistry', false ) ) {
+if ( class_exists( 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider', false )
+	|| class_exists( 'RAN\\BoosterGitHubProvider\\V1\\GitHubProvider', false )
+	|| class_exists( 'RAN\\RepositoryProvider\\ProviderRegistry', false ) ) {
 	throw new \RuntimeException( 'Standalone uninstall loaded a provider factory or Core.' );
 }
