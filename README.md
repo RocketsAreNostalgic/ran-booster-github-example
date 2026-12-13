@@ -43,10 +43,13 @@ outcome. The plugin does not use a private Booster container.
 ## Build and check a local ZIP
 
 Use PHP 8.3–8.5, WordPress 7.0 or newer, and a compatible Booster build
-with Provider beta.33+, Provider API 15, `supersede_github()` and the native-update
+with Provider beta.35+, Provider API 16, `supersede_github()` and the native-update
 checkpoints. Booster and Example must contain matching Provider, Release Updater
 and Updater Support files. The current qualification pairs published Booster
-beta.53 with genuine Release Updater beta.27 (runtime protocol 11). PHP may load either plugin's copy
+beta.55 with genuine Release Updater beta.30 (runtime protocol 12). Build-time
+prefixing namespaces `ran/booster-github-provider` and `ran/updater-support` under
+`RAN\BoosterGitHubExample\Vendor\*`, while `ran/wp-release-updater` stays unprefixed
+on the shared protocol-12 runtime. PHP may load either plugin's copy
 first; Example allows reuse only when the loaded files match its recorded
 qualified dependency hashes.
 
@@ -80,7 +83,7 @@ The host check verifies Core's revision, tracked source bytes, production lock a
 matching runtime dependencies. `composer i18n:pot` regenerates the tracked runtime
 translation catalogue; `composer i18n:check` checks it without changing source.
 
-Runtime eligibility is Provider API 15 plus `supersede_github()` and the
+Runtime eligibility is Provider API 16 plus `supersede_github()` and the
 native-update checkpoints used by the Example. The exact Core commit, tree, lock and published ZIP in
 `host-contract.json` make tests reproducible; they are not a production check for
 one Core release. Shared-library hashes protect the PHP namespaces in either

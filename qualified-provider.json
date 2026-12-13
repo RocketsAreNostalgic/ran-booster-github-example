@@ -2,31 +2,31 @@
     "schema": 1,
     "packages": {
         "ran/booster-github-provider": {
-            "reference": "491a64fd0cc3cd3546009054f7a08d1f382aaf52",
+            "reference": "6ff32bf986c5725184e23ba58ac3e5969f83c489",
             "files": {
-                "composer.json": "fe7e43e02e970cb21217e189b0659b6b41696fd09466ee609be7d1aaa5585b75",
+                "composer.json": "c4d7ff6cd8108b86326704998e917a43bda3ca90d6ae69352db73ce3eabdcbdf",
                 "languages/ran-booster-github-provider.pot": "60273636513a1fb3fe837b9ae88697ae8e51d9a144f07e5956f5f8360633a5fe",
-                "src/CredentialPolicy.php": "b8f53e3c9b91773916747e517d84167e0f72c28d60254c0c20b9405ee466498d",
+                "src/CredentialPolicy.php": "85c8c8a0514e29c8945c0b12c38d7f8e8ede749739d58012bede715fd2ab3e45",
                 "src/Diagnostics.php": "0d8af67a4033001ec95d0e3056b97a114d24ee229b6ed990d49e3cc4abb47ed4",
                 "src/GitHubDocumentation.php": "eef3eba0ab82f97e2fe97181ed99ec551a40579c1782d2205014e210af02f531",
                 "src/GitHubHttpClient.php": "c78feccfd727753575cc7dbddaee54bd1aed434543b61892b36b4a0039d61087",
-                "src/GitHubProvider.php": "bfd63cad6210ee78e52bd649a6c0ce0e3ac45b39aa045b87de587d7e92ef0ea9",
+                "src/GitHubProvider.php": "9c859fb28bcdb7d7486e02927045545f22839ab4def8c1bc2d675ea54837adab",
                 "src/GitHubReleaseArtifact.php": "e5491a561884a7cbbc9cbf693225f23fc7c26c5fdefc7a79d29d72372267acd8",
                 "src/GitHubReleaseNativeTarget.php": "00bfb769829c9fa19a066827a98fcc002ada32dd002e2c8c9ee037bffc309fc1",
                 "src/GitHubRepositoryIdentity.php": "d19cb1d4e404e1bdf44d97c76ce6c597da8e0d447d465637aabfa1722e223d04",
                 "src/GitHubTranslations.php": "7d666f633720ea4e8aa26a0e70915b8dcbc3c788c153550c79dc2907447d78ca",
-                "src/RepositoryBrowser.php": "95b4ce08ec4ed61f8bb126b9786f1518c2f9b55a49fc1705d1a8554d0fd21ffd",
-                "src/RepositoryWebhookClient.php": "179962a36a8e55485c8fab32903e34eb552b1cc7447179522c7df6ae93878835",
-                "src/WebhookNormalizer.php": "7702f8df43349dd37b177f49db595edd0ce19bb924949ab0f0f3bdc848eee5d6",
-                "src/WebhookPolicy.php": "2ffc2e1a18882436f8dbc96c790ce3dff1c6cd8227ed89835495df4ec3354e34"
+                "src/RepositoryBrowser.php": "ed8337d5eadc412eef03176818bd0b3f3fcf1f4fc6f75516a08aa26265a1e577",
+                "src/RepositoryWebhookClient.php": "4a317c3ecb2f47cdaa8b06597d96037a44c11de150076d34ddd130058dd0df96",
+                "src/WebhookNormalizer.php": "8f958a2f6cb2a6f2d18aa9022f864850e0838c43cf271f08fc6da98714533307",
+                "src/WebhookPolicy.php": "c3b054207deb4dad025d5d472f63ec1fb9bb276cc934983c2c65fc10a5d57c8d"
             }
         },
         "ran/wp-release-updater": {
-            "reference": "e1d3880916c98ee2680f65cae8c2b3aa808b5cce",
+            "reference": "0a65368fc814e0c0903142754ed80bc077f9ec2d",
             "files": {
                 "bootstrap.php": "a33c7243a237fdfd0052d0587e4ed8f5e852609231eaaeacd2f5cde2b96e89c0",
                 "composer.json": "b34766fac7c66f2ad63d0fc94f9a8e127a93df7bec87912eff22e71f69cb5e53",
-                "runtime-copy.json": "6ff3bf21137ad71f9dcf3050559bd249ad65595358a058d7f402221a1414c533",
+                "runtime-copy.json": "ec0989b97e0146e2c26ed7e84ce7ffaff7b0c525af0a1417402522509bc3186d",
                 "runtime.php": "707d85987908dc9505572c190c05bdadab5284aa475300d16a717e40dee7f8b2",
                 "src/Archive/ArchiveScanResult.php": "abf7928d3671e6494a73371e3976ea16c81a72e5079922a92ea48d341c9d1abb",
                 "src/Archive/ArchiveScanner.php": "e12b064878817cd78bf464936db11839f1e6a9f3cbc80704b1caab365b652c4d",
@@ -66,7 +66,7 @@
                 "src/Runtime/SelectedRuntimeState.php": "478d5043ef29ce8a7b78195edc3aefa2d97cc0c4b5662469c262a31e474327ad",
                 "src/WordPress/ExactInstallInvocation.php": "8c8197ffeb95c945ec19df836b7425429cde4a9c1f47a46981d3b4a421a9de08",
                 "src/WordPress/InstalledPackageResolver.php": "8d7cf819c4e2c5dd971e8bfd45277826fa2661c6d1dbb944f0fa173e0dccdda7",
-                "src/WordPress/NativePackageUpdater.php": "940386ce05ca406acd67acd72a3e94d7d3b8cd14e78b91c5492605ca7a7069ff",
+                "src/WordPress/NativePackageUpdater.php": "7061128f57b202075fa077368570116b7ed024a77631d4231728032816f5770a",
                 "src/WordPress/OwnedArchiveStore.php": "8c43744e133c7fa237e21514fa31f1f3b44780e6430eca0b420cddf06e5b5c16",
                 "src/WordPress/PendingInstallState.php": "f8d7f5e99010f02e11e57d73ccbcdc691d33d60932fa2aa23b69fce9d37b56c0",
                 "src/WordPress/WordPressUpdaterLock.php": "81567a39b53f55aff4054db511a75e56b314dbd17bb54555ddcd666223fa06ed"

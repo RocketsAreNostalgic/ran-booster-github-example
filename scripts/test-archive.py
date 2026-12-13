@@ -33,12 +33,18 @@ with zipfile.ZipFile(archive) as bundle:
     support_php = bundle.read('ran-booster-github-example/vendor/ran/updater-support/src/RepositoryRelativePath.php').decode('utf-8')
     assert 'namespace RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1;' in support_php
     assert 'RAN\\UpdaterSupport\\V1' not in support_php
+    updater_php = bundle.read('ran-booster-github-example/vendor/ran/wp-release-updater/src/Runtime/RequestBroker.php').decode('utf-8')
+    assert 'namespace RAN\\WPReleaseUpdater\\V1\\Runtime;' in updater_php
+    assert 'RAN\\BoosterGitHubExample\\Vendor\\' not in updater_php
+    updater_metadata = json.loads(bundle.read('ran-booster-github-example/vendor/ran/wp-release-updater/runtime-copy.json'))
+    assert updater_metadata['runtime_protocol'] == 12 and updater_metadata['package_version'] == '1.0.0-beta.30'
     for autoload_name in ('autoload_psr4.php', 'autoload_static.php'):
         autoload_php = bundle.read('ran-booster-github-example/vendor/composer/' + autoload_name).decode('utf-8')
         assert 'RAN\\\\BoosterGitHubExample\\\\Vendor\\\\BoosterGitHubProvider\\\\V1\\\\' in autoload_php
         assert 'RAN\\\\BoosterGitHubExample\\\\Vendor\\\\UpdaterSupport\\\\V1\\\\' in autoload_php
         assert 'RAN\\\\BoosterGitHubProvider\\\\V1\\\\' not in autoload_php
         assert 'RAN\\\\UpdaterSupport\\\\V1\\\\' not in autoload_php
+        assert 'RAN\\\\BoosterGitHubExample\\\\Vendor\\\\WPReleaseUpdater\\\\' not in autoload_php
     for scenario in ['missing-core', 'old-host', 'old-registry', 'missing-dependencies']:
         with tempfile.TemporaryDirectory(prefix='ran-example-passive-test-') as directory:
             root = Path(directory)

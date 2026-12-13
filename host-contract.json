@@ -1,10 +1,10 @@
 {
   "repository": "RocketsAreNostalgic/ran-booster",
-  "tag": "v1.0.0-beta.53",
-  "commit": "7a203ed0ae560de278d18cdf7e86d03f626a5ef6",
-  "tree": "bfa5a85c07d701845b78ac632b2073ae26ebf856",
-  "composer_lock_sha256": "dc7c28f12e8d8eaaae9db252c0616e312f30926a8dcad743608c92f2b0c6bcf5",
+  "tag": "v1.0.0-beta.55",
+  "commit": "0e0010da092c4bc53900f27e3ee10d61dcd1366b",
+  "tree": "4ed449c08e4e795e95d93e4325d0be5295be442b",
+  "composer_lock_sha256": "2929e554717ce01a261cac52b13fd530047647c14caa825624d4983a66acaff4",
   "provider_api": 16,
-  "asset": "ran-booster-1.0.0-beta.53.zip",
-  "asset_sha256": "011cd698997860742fcd0886b1f48a7c94a73aec14431885cdcf2165412a6e8a"
+  "asset": "ran-booster-1.0.0-beta.55.zip",
+  "asset_sha256": "adf7ae13e1b00cc399e10fa6db69fbfc3f66df02e064a16ff595924a064e3f57"
 }
