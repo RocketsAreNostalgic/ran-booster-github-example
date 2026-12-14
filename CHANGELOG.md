@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.0](https://github.com/RocketsAreNostalgic/ran-booster-github-example/compare/v0.3.0...v0.4.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **build:** Requires PHP 8.3+ and prefixes bundled provider and updater-support namespaces under RAN\BoosterGitHubExample\Vendor\*.
+* **deps:** requires ran/booster-github-provider v1.0.0-beta.32 or later (without WorkflowAssistanceState or workflow-namespace argument) and removes Plugin::WORKFLOW_NAMESPACE.
+
+### Features
+
+* **compat:** adopt Provider API 16 and beta.55 runtime pins ([8cbf1f2](https://github.com/RocketsAreNostalgic/ran-booster-github-example/commit/8cbf1f271b359cdef59a3b09f2bfe5bb2aad3972))
+* **compat:** finalize beta.55 host contract and runtime pins ([4b09e6a](https://github.com/RocketsAreNostalgic/ran-booster-github-example/commit/4b09e6a6d1f22e6e1ff4d183f371ea20a261726b)), closes [#25](https://github.com/RocketsAreNostalgic/ran-booster-github-example/issues/25)
+
+
+### Bug Fixes
+
+* **build:** raise PHP 8.3 floor and prefix bundled provider ([853b5c7](https://github.com/RocketsAreNostalgic/ran-booster-github-example/commit/853b5c71183d0901e09b1a20de87a423371cefb2))
+* **deps:** adopt beta.53 host contract and provider beta.33 ([#22](https://github.com/RocketsAreNostalgic/ran-booster-github-example/issues/22)) ([f978f6d](https://github.com/RocketsAreNostalgic/ran-booster-github-example/commit/f978f6dc0f34432b33fa78e345d516879de0c41a))
+
 ## [0.3.0](https://github.com/RocketsAreNostalgic/ran-booster-github-example/compare/v0.2.3...v0.3.0) (2026-11-29)
 
 
