@@ -57,7 +57,7 @@ This PHP-only plugin uses a specialist local workflow because its canonical
 checks need the separately checked-out exact Core fixture before PHPStan and
 tests can run. It retains the shared PHP baseline's exact checkout, strict
 validation, locked installation and canonical checks without introducing Node
-or a frontend toolchain. Its matrix covers PHP 8.2 with MySQL 8.4 and PHP 8.5
+or a frontend toolchain. Its matrix covers PHP 8.3 with MySQL 8.4 and PHP 8.5
 with MariaDB 11.4 on WordPress 7.0.
 
 Each lane installs Example's complete lock and Core's production-only lock,
@@ -69,12 +69,12 @@ contract before installation. Each lane activates the Example and published Core
 ZIPs in disposable WordPress and checks both plugin load orders. A separate
 published-Core consumer proof uses those same genuine release bytes and the normal
 Example package for release discovery, verified installation, GitHub supersession,
-consumer operations, protocol-11 shared-runtime checks and incompatible-copy refusal.
+consumer operations, protocol-12 shared-runtime checks and incompatible-copy refusal.
 It also prepares the locked Provider as a candidate and exercises its installed
 consumer in another disposable database; that candidate proof does not replace
 published Core qualification. The terminal `quality` job requires every matrix lane to succeed.
 
-The PHP 8.2 lane retains:
+The PHP 8.3 lane retains:
 
 - `ran-booster-github-example-<version>.zip`;
 - the matching `.zip.sha256`; and

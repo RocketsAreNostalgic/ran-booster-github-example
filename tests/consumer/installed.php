@@ -7,7 +7,6 @@ namespace RAN\BoosterGitHubExample\Tests\Consumer;
 
 use RAN\AddOn\ReleaseTracking\ProspectiveReleaseFacade;
 use RAN\BoosterGitHubExample\Plugin;
-use RAN\BoosterGitHubProvider\V1\GitHubProvider;
 use RAN\RepositoryProvider\ProviderRegistry;
 use RAN\Secrets\SecretsFile;
 use ReflectionClass;
@@ -83,18 +82,26 @@ final class Installed {
 			self::check( ! is_plugin_active( self::BASENAME ) && ProviderRegistry::GITHUB_BUNDLED === $registry->github_supplier() && array() === $registry->github_claimants(), 'Deactivating the Example must return GitHub to the bundled module.' );
 			return;
 		}
-		$provider = $registry->get( 'gh' );
-		self::check( $provider instanceof GitHubProvider, 'Actual GitHub provider required.' );
-		$source = ( new ReflectionClass( $provider ) )->getFileName();
-		$copies = array( WP_PLUGIN_DIR . '/ran-booster/vendor/ran/booster-github-provider', WP_PLUGIN_DIR . '/ran-booster-github-example/vendor/ran/booster-github-provider' );
-		self::check( is_string( $source ) && in_array( $source, array_map( static fn ( string $copy ): string => $copy . '/src/GitHubProvider.php', $copies ), true ), 'Provider must load from an installed candidate package.' );
-		foreach ( $copies as $copy ) {
+		$provider       = $registry->get( 'gh' );
+		$expected_class = 'install' === $phase
+			? 'RAN\\BoosterGitHubProvider\\V1\\GitHubProvider'
+			: 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider';
+		self::check( $provider::class === $expected_class, 'Actual GitHub provider required: ' . $provider::class );
+		$source          = ( new ReflectionClass( $provider ) )->getFileName();
+		$core_copy       = WP_PLUGIN_DIR . '/ran-booster/vendor/ran/booster-github-provider';
+		$example_copy    = WP_PLUGIN_DIR . '/ran-booster-github-example/vendor/ran/booster-github-provider';
+		$expected_source = ( 'install' === $phase ? $core_copy : $example_copy ) . '/src/GitHubProvider.php';
+		self::check( $expected_source === $source, 'Provider must load from its expected installed candidate package.' );
+		foreach ( array(
+			'core'    => $core_copy,
+			'example' => $example_copy,
+		) as $role => $copy ) {
 			if ( ! is_dir( $copy ) ) {
-				self::check( 'install' === $phase, 'Both installed package copies required.' );
+				self::check( 'install' === $phase && 'example' === $role, 'Both installed package copies required.' );
 				continue;
 			}
 			// Core's reviewed runtime allowlist ships package source without Composer metadata.
-			if ( str_starts_with( $copy, WP_PLUGIN_DIR . '/ran-booster-github-example/' ) ) {
+			if ( 'example' === $role ) {
 				self::check( hash_file( 'sha256', $copy . '/composer.json' ) === $receipt['provider']['manifest_sha256'], 'Installed provider manifest differs from the candidate.' );
 			}
 			$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $receipt['provider']['source_root'] . '/src', \FilesystemIterator::SKIP_DOTS ) );
@@ -102,7 +109,19 @@ final class Installed {
 				self::check( ! $file->isLink(), 'Candidate source symlinks are forbidden.' );
 				if ( $file->isFile() ) {
 					$relative = substr( $file->getPathname(), strlen( $receipt['provider']['source_root'] ) + 1 );
-					self::check( is_file( $copy . '/' . $relative ) && hash_file( 'sha256', $file->getPathname() ) === hash_file( 'sha256', $copy . '/' . $relative ), 'Installed provider differs from exact candidate source.' );
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read local candidate source bytes for exact prefix-aware hash comparison.
+					$expected_bytes = file_get_contents( $file->getPathname() );
+					if ( ! is_string( $expected_bytes ) ) {
+						throw new RuntimeException( 'Candidate source bytes are unreadable.' );
+					}
+					if ( 'example' === $role ) {
+						$expected_bytes = str_replace(
+							array( 'RAN\\BoosterGitHubProvider\\V1', 'RAN\\UpdaterSupport\\V1' ),
+							array( 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1', 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1' ),
+							$expected_bytes
+						);
+					}
+					self::check( is_file( $copy . '/' . $relative ) && hash( 'sha256', $expected_bytes ) === hash_file( 'sha256', $copy . '/' . $relative ), 'Installed provider differs from exact candidate source.' );
 				}
 			}
 		}
@@ -125,7 +144,7 @@ final class Installed {
 		self::install( $container->make( ProspectiveReleaseFacade::class ), $receipt, false );
 	}
 
-	/** Prove both installed beta.27 copies share the active protocol-11 runtime. */
+	/** Prove both installed beta.30 copies share the active protocol-12 runtime. */
 	private static function check_shared_updater(): void {
 		$relative = '/vendor/ran/wp-release-updater/';
 		$core     = WP_PLUGIN_DIR . '/ran-booster' . $relative;
@@ -133,7 +152,7 @@ final class Installed {
 		foreach ( array( $core, $example ) as $copy ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read immutable installed dependency metadata for the disposable composition proof.
 			$metadata = json_decode( (string) file_get_contents( $copy . 'runtime-copy.json' ), true, 8, JSON_THROW_ON_ERROR );
-			self::check( 11 === ( $metadata['runtime_protocol'] ?? null ) && '1.0.0-beta.27' === ( $metadata['package_version'] ?? null ), 'Installed updater must be genuine beta.27 / protocol 11.' );
+			self::check( 12 === ( $metadata['runtime_protocol'] ?? null ) && '1.0.0-beta.30' === ( $metadata['package_version'] ?? null ), 'Installed updater must be genuine beta.30 / protocol 12.' );
 		}
 		foreach ( array( 'bootstrap.php', 'runtime.php', 'runtime-copy.json' ) as $file ) {
 			self::check( hash_file( 'sha256', $core . $file ) === hash_file( 'sha256', $example . $file ), 'Installed shared updater bytes differ.' );
@@ -144,7 +163,7 @@ final class Installed {
 			throw new RuntimeException( 'Installed updater registrar is unavailable.' );
 		}
 		$diagnostics = $registrar->diagnostics();
-		self::check( is_object( $broker ) && ( $GLOBALS['ran_wp_release_updater_v1_broker'] ?? null ) === $broker && 11 === ( $diagnostics['protocol_version'] ?? null ) && 'active' === ( $diagnostics['state'] ?? null ) && 1 <= ( $diagnostics['candidate_count'] ?? 0 ), 'Both installed copies must share an active protocol-11 broker.' );
+		self::check( is_object( $broker ) && ( $GLOBALS['ran_wp_release_updater_v1_broker'] ?? null ) === $broker && 12 === ( $diagnostics['protocol_version'] ?? null ) && 'active' === ( $diagnostics['state'] ?? null ) && 1 <= ( $diagnostics['candidate_count'] ?? 0 ), 'Both installed copies must share an active protocol-12 broker.' );
 	}
 
 	/** Verify every installed payload file against the archive passed to the updater. */

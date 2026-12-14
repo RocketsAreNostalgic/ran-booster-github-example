@@ -15,7 +15,7 @@ $GLOBALS['ran_booster_github_example_hooks'] = array();
 require __DIR__ . '/Support/ArchiveWordPress.php';
 if ( 'missing-core' !== ( $argv[2] ?? '' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The passive probe exercises the real expected host API version.
-	define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 15 );
+	define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 16 );
 	require __DIR__ . '/Support/ArchiveOldContext.php';
 	require __DIR__ . '/Support/ArchiveCurrentContext.php';
 	require __DIR__ . '/Support/ArchiveCurrentRegistry.php';
@@ -28,7 +28,8 @@ require $ran_booster_github_example_root . '/ran-booster-github-example.php';
 if ( array( 'ran_booster_register_providers', 'admin_notices' ) !== $GLOBALS['ran_booster_github_example_hooks'] ) {
 	throw new \RuntimeException( 'Unexpected plugin hooks.' );
 }
-if ( class_exists( 'RAN\BoosterGitHubProvider\V1\GitHubProvider', false ) ) {
+if ( class_exists( 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider', false )
+	|| class_exists( 'RAN\\BoosterGitHubProvider\\V1\\GitHubProvider', false ) ) {
 	throw new \RuntimeException( 'Passive entry executed the provider.' );
 }
 ob_start();
