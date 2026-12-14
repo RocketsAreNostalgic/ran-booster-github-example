@@ -1,0 +1,24 @@
+name: Pull request setting test
+
+on:
+  push:
+    branches: [chore/pr-setting-test-head]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  open:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Open a pull request as github-actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls" \
+            -f title='chore: test the pull request setting' \
+            -f head=chore/pr-setting-test-head \
+            -f base=chore/pr-setting-test-base \
+            -f body='Checks that the release bot can still open pull requests. Closed straight away.' \
+            -F draft=true
