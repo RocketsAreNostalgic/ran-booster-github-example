@@ -289,15 +289,15 @@ final class Installed {
 				'credential_id' => '',
 				'branch'        => 'main',
 			);
-			$list    = $facade->list_candidates( 'plugin', $request, 'stable', wp_create_nonce( $facade->nonce_action( 'list_candidates', 'plugin' ) ) );
+			$list = $facade->list_candidates( 'plugin', $request, 'stable' );
 			self::check( $list->successful() && '424007053' === ( $list->data()['candidates'][0]['release_id'] ?? null ) && 0 === $downloads, 'Real release listing failed: ' . $list->code() . '; candidates=' . count( $list->data()['candidates'] ?? array() ) . '; requests=' . $requests . '; downloads=' . $downloads );
 			if ( ! $install ) {
 				return;
 			}
-			$inspection = $facade->inspect( 'plugin', $request, '424007053', $tag, 'stable', wp_create_nonce( $facade->nonce_action( 'inspect', 'plugin' ) ) );
+			$inspection = $facade->inspect( 'plugin', $request, '424007053', $tag, 'stable' );
 			self::check( $inspection->successful() && 1 === $downloads, 'Real release inspection failed: ' . $inspection->code() );
 			$data   = $inspection->data();
-			$result = $facade->install( 'plugin', $request, '424007053', $tag, $data['fingerprint'], 'stable', wp_create_nonce( $facade->nonce_action( 'install', 'plugin' ) ) );
+			$result = $facade->install( 'plugin', $request, '424007053', $tag, $data['fingerprint'], 'stable' );
 			self::check( $result->successful() && 'installed' === $result->code() && 2 === $downloads && $requests > 2, 'Real updater install failed: ' . $result->code() . '; result=' . wp_json_encode( $result->data() ) . '; requests=' . $requests . '; downloads=' . $downloads );
 			self::check( ! is_plugin_active( self::BASENAME ), 'Prospective installation unexpectedly activated Example.' );
 			self::verify_archive( $archive );
