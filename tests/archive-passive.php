@@ -15,7 +15,7 @@ $GLOBALS['ran_booster_github_example_hooks'] = array();
 require __DIR__ . '/Support/ArchiveWordPress.php';
 if ( 'missing-core' !== ( $argv[2] ?? '' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The passive probe exercises the real expected host API version.
-	define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 16 );
+	define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 17 );
 	require __DIR__ . '/Support/ArchiveOldContext.php';
 	require __DIR__ . '/Support/ArchiveCurrentContext.php';
 	require __DIR__ . '/Support/ArchiveCurrentRegistry.php';

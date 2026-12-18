@@ -134,7 +134,7 @@ final class TransporterTest extends TestCase {
 			secret_policies: $policies,
 			credential_store_factory: $secrets->credentials_for( ... ),
 			delivery_evidence_reader_factory: static fn (): AuthenticatedWebhookDeliveryEvidenceReader => $evidence,
-			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 16 signature and must never run here.
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 17 signature and must never run here.
 			bundled_github_factory: static fn ( ProviderCredentialStore $credentials, AuthenticatedWebhookDeliveryEvidenceReader $evidence, ProviderRegistrationContext $context ): RepositoryProvider => throw new \LogicException( 'The bundled GitHub module must not run while the Example claims gh.' )
 		);
 	}

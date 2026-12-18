@@ -44,11 +44,6 @@ final class Plugin {
 			throw new RuntimeException( 'The GitHub Example host contract is unavailable.' );
 		}
 		self::load_dependencies();
-		// The updater's existing public bootstrap selects and verifies its runtime copy.
-		$registrar = require dirname( __DIR__ ) . '/vendor/ran/wp-release-updater/bootstrap.php';
-		if ( ! is_object( $registrar ) ) {
-			throw new RuntimeException( 'The GitHub Example updater is unavailable.' );
-		}
 		$create = array( self::PACKAGES['ran/booster-github-provider'] . 'GitHubProvider', 'create' );
 		if ( ! is_callable( $create ) ) {
 			throw new RuntimeException( 'The qualified GitHub provider is unavailable.' );
@@ -56,11 +51,7 @@ final class Plugin {
 		$provider = $create(
 			$credentials,
 			$delivery_evidence,
-			$registrar,
-			$context->maximum_artifact_bytes( ... ),
-			$context->operation_allowed( ... ),
-			$context->begin_native_mutation( ... ),
-			$context->complete_native_mutation( ... )
+			$context->operation_allowed( ... )
 		);
 		if ( ! $provider instanceof RepositoryProvider ) {
 			throw new RuntimeException( 'The qualified GitHub provider returned an invalid instance.' );
@@ -119,11 +110,11 @@ final class Plugin {
 	}
 
 	private static function availability_error(): ?string {
-		if ( ! defined( 'RAN_BOOSTER_PROVIDER_API_VERSION' ) || 16 !== RAN_BOOSTER_PROVIDER_API_VERSION
+		if ( ! defined( 'RAN_BOOSTER_PROVIDER_API_VERSION' ) || 17 !== RAN_BOOSTER_PROVIDER_API_VERSION
 			|| ! class_exists( ProviderRegistrationContext::class ) || ! class_exists( ProviderRegistry::class )
 			|| ! in_array( 'supersede_github', get_class_methods( ProviderRegistry::class ), true )
-			|| array() !== array_diff( array( 'begin_native_mutation', 'complete_native_mutation' ), get_class_methods( ProviderRegistrationContext::class ) ) ) {
-			return __( 'RAN Booster — GitHub Example requires compatible Booster Provider API 16 with native update checkpoints. GitHub support is already bundled with Booster.', 'ran-booster-github-example' );
+			|| ! in_array( 'operation_allowed', get_class_methods( ProviderRegistrationContext::class ), true ) ) {
+			return __( 'RAN Booster — GitHub Example requires compatible Booster Provider API 17. GitHub support is already bundled with Booster.', 'ran-booster-github-example' );
 		}
 		if ( ! is_file( dirname( __DIR__ ) . '/vendor/autoload.php' ) || ! is_file( dirname( __DIR__ ) . '/qualified-provider.json' ) ) {
 			return __( 'RAN Booster — GitHub Example dependencies are missing. Install a complete built ZIP; GitHub support is already bundled with Booster.', 'ran-booster-github-example' );

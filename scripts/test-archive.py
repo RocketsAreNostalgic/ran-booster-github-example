@@ -37,7 +37,7 @@ with zipfile.ZipFile(archive) as bundle:
     assert 'namespace RAN\\WPReleaseUpdater\\V1\\Runtime;' in updater_php
     assert 'RAN\\BoosterGitHubExample\\Vendor\\' not in updater_php
     updater_metadata = json.loads(bundle.read('ran-booster-github-example/vendor/ran/wp-release-updater/runtime-copy.json'))
-    assert updater_metadata['runtime_protocol'] == 12 and updater_metadata['package_version'] == '1.0.0-beta.30'
+    assert updater_metadata['runtime_protocol'] == 13 and updater_metadata['package_version'] == '1.0.0-beta.33'
     for autoload_name in ('autoload_psr4.php', 'autoload_static.php'):
         autoload_php = bundle.read('ran-booster-github-example/vendor/composer/' + autoload_name).decode('utf-8')
         assert 'RAN\\\\BoosterGitHubExample\\\\Vendor\\\\BoosterGitHubProvider\\\\V1\\\\' in autoload_php

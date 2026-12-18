@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(prefix='ran-example-host-contract-') as directo
     package = {'name': 'ran/booster-github-provider', 'version': 'v1.0.0-beta.30', 'source': {'reference': 'a' * 40}}
     lock = json.dumps({'packages': [package]}).encode()
     (host / 'composer.lock').write_bytes(lock)
-    bootstrap = "<?php define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 16 );\n"
+    bootstrap = "<?php define( 'RAN_BOOSTER_PROVIDER_API_VERSION', 17 );\n"
     (host / 'ran-booster.php').write_text(bootstrap)
     invoke(host, 'init', '-q')
     invoke(host, 'add', 'composer.lock', 'ran-booster.php')
@@ -49,13 +49,13 @@ with tempfile.TemporaryDirectory(prefix='ran-example-host-contract-') as directo
     (host / 'vendor/autoload.php').write_text('<?php // synthetic autoloader\n')
     contract = {
         'commit': invoke(host, 'rev-parse', 'HEAD'), 'tree': invoke(host, 'rev-parse', 'HEAD^{tree}'),
-        'composer_lock_sha256': hashlib.sha256(lock).hexdigest(), 'provider_api': 16,
+        'composer_lock_sha256': hashlib.sha256(lock).hexdigest(), 'provider_api': 17,
     }
     qualification = {'packages': {package['name']: {
         'reference': 'a' * 40, 'files': {'composer.json': hashlib.sha256(runtime_file.read_bytes()).hexdigest()}
     }}}
     module.check_host(host, contract, qualification)
-    for field, value in [('commit', 'b' * 40), ('tree', 'b' * 40), ('composer_lock_sha256', 'b' * 64), ('provider_api', 15)]:
+    for field, value in [('commit', 'b' * 40), ('tree', 'b' * 40), ('composer_lock_sha256', 'b' * 64), ('provider_api', 16)]:
         modified = {**contract, field: value}
         refused(host, modified, qualification, field)
     (host / 'ran-booster.php').write_text(bootstrap + '// changed\n')

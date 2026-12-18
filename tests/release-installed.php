@@ -16,7 +16,7 @@ $ran_booster_github_example_expected = json_decode( (string) getenv( 'RAN_EXAMPL
 if ( ! is_array( $ran_booster_github_example_expected ) || get_option( 'active_plugins' ) !== $ran_booster_github_example_expected ) {
 	throw new RuntimeException( 'The fresh request did not use the requested plugin load order.' );
 }
-if ( ! defined( 'RAN_BOOSTER_PROVIDER_API_VERSION' ) || 16 !== RAN_BOOSTER_PROVIDER_API_VERSION || ! class_exists( Plugin::class ) ) {
+if ( ! defined( 'RAN_BOOSTER_PROVIDER_API_VERSION' ) || 17 !== RAN_BOOSTER_PROVIDER_API_VERSION || ! class_exists( Plugin::class ) ) {
 	throw new RuntimeException( 'The installed Core and Example public contract is unavailable.' );
 }
 // Both files are local fixture metadata, not remote requests.
