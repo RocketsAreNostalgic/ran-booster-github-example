@@ -51,7 +51,8 @@ final class Plugin {
 		$provider = $create(
 			$credentials,
 			$delivery_evidence,
-			$context->operation_allowed( ... )
+			$context->operation_allowed( ... ),
+			$context->maximum_artifact_bytes( ... )
 		);
 		if ( ! $provider instanceof RepositoryProvider ) {
 			throw new RuntimeException( 'The qualified GitHub provider returned an invalid instance.' );
@@ -113,7 +114,7 @@ final class Plugin {
 		if ( ! defined( 'RAN_BOOSTER_PROVIDER_API_VERSION' ) || 17 !== RAN_BOOSTER_PROVIDER_API_VERSION
 			|| ! class_exists( ProviderRegistrationContext::class ) || ! class_exists( ProviderRegistry::class )
 			|| ! in_array( 'supersede_github', get_class_methods( ProviderRegistry::class ), true )
-			|| ! in_array( 'operation_allowed', get_class_methods( ProviderRegistrationContext::class ), true ) ) {
+			|| array() !== array_diff( array( 'operation_allowed', 'maximum_artifact_bytes' ), get_class_methods( ProviderRegistrationContext::class ) ) ) {
 			return __( 'RAN Booster — GitHub Example requires compatible Booster Provider API 17. GitHub support is already bundled with Booster.', 'ran-booster-github-example' );
 		}
 		if ( ! is_file( dirname( __DIR__ ) . '/vendor/autoload.php' ) || ! is_file( dirname( __DIR__ ) . '/qualified-provider.json' ) ) {

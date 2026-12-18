@@ -9,4 +9,8 @@ final class ArchiveCurrentContext {
 	public function operation_allowed(): bool {
 		return true;
 	}
+
+	public function maximum_artifact_bytes(): int {
+		return 1048576;
+	}
 }
