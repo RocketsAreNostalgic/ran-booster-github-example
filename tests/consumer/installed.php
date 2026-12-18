@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 namespace RAN\BoosterGitHubExample\Tests\Consumer;
 
-use RAN\AddOn\ReleaseTracking\ProspectiveReleaseFacade;
+use RAN\AddOn\ReleaseTracking\NativeProspectiveReleaseFacade;
 use RAN\BoosterGitHubExample\Plugin;
 use RAN\RepositoryProvider\ProviderRegistry;
 use RAN\Secrets\SecretsFile;
@@ -126,7 +126,7 @@ final class Installed {
 			}
 		}
 		if ( 'install' === $phase ) {
-			self::install( $container->make( ProspectiveReleaseFacade::class ), $receipt );
+			self::install( $container->make( NativeProspectiveReleaseFacade::class ), $receipt );
 			return;
 		}
 		self::check( 'exercise' === $phase, 'Unknown consumer proof phase.' );
@@ -141,7 +141,7 @@ final class Installed {
 		if ( $published_host ) {
 			self::check_shared_updater();
 		}
-		self::install( $container->make( ProspectiveReleaseFacade::class ), $receipt, false );
+		self::install( $container->make( NativeProspectiveReleaseFacade::class ), $receipt, false );
 	}
 
 	/** Prove both installed beta.33 copies share the active protocol-13 runtime. */
@@ -201,7 +201,7 @@ final class Installed {
 	}
 
 	/** @param array<string, mixed> $receipt */
-	private static function install( ProspectiveReleaseFacade $facade, array $receipt, bool $install = true ): void {
+	private static function install( NativeProspectiveReleaseFacade $facade, array $receipt, bool $install = true ): void {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 		$archive = $receipt['example']['archive'];
 		self::check( hash_file( 'sha256', $archive ) === $receipt['example']['sha256'], 'Candidate ZIP receipt mismatch.' );
