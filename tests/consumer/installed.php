@@ -289,7 +289,7 @@ final class Installed {
 				'credential_id' => '',
 				'branch'        => 'main',
 			);
-			$list = $facade->list_candidates( 'plugin', $request, 'stable' );
+			$list    = $facade->list_candidates( 'plugin', $request, 'stable' );
 			self::check( $list->successful() && '424007053' === ( $list->data()['candidates'][0]['release_id'] ?? null ) && 0 === $downloads, 'Real release listing failed: ' . $list->code() . '; candidates=' . count( $list->data()['candidates'] ?? array() ) . '; requests=' . $requests . '; downloads=' . $downloads );
 			if ( ! $install ) {
 				return;
