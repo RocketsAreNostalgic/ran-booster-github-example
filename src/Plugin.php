@@ -16,9 +16,9 @@ use RuntimeException;
 final class Plugin {
 	public const BASENAME  = 'ran-booster-github-example/ran-booster-github-example.php';
 	private const PACKAGES = array(
-		'ran/booster-github-provider' => 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\',
-		'ran/wp-release-updater'      => 'RAN\\WPReleaseUpdater\\V1\\',
-		'ran/updater-support'         => 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1\\',
+		'rocketsarenostalgic/booster-github' => 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\',
+		'ran/wp-release-updater'             => 'RAN\\WPReleaseUpdater\\V1\\',
+		'ran/updater-support'                => 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1\\',
 	);
 
 	/** Claim `gh` with an exact, delayed three-input factory; Core registers it at seal. */
@@ -44,7 +44,7 @@ final class Plugin {
 			throw new RuntimeException( 'The GitHub Example host contract is unavailable.' );
 		}
 		self::load_dependencies();
-		$create = array( self::PACKAGES['ran/booster-github-provider'] . 'GitHubProvider', 'create' );
+		$create = array( self::PACKAGES['rocketsarenostalgic/booster-github'] . 'GitHubProvider', 'create' );
 		if ( ! is_callable( $create ) ) {
 			throw new RuntimeException( 'The qualified GitHub provider is unavailable.' );
 		}
@@ -72,13 +72,13 @@ final class Plugin {
 		$loader->register( true );
 		// Resolve every provider class now, using this qualified Composer loader.
 		// No provider constructor, credential read or HTTP operation is performed.
-		foreach ( array_keys( $qualified['ran/booster-github-provider']['files'] ) as $path ) {
+		foreach ( array_keys( $qualified['rocketsarenostalgic/booster-github']['files'] ) as $path ) {
 			if ( ! str_starts_with( $path, 'src/' ) || ! str_ends_with( $path, '.php' ) ) {
 				continue;
 			}
-			$symbol = self::PACKAGES['ran/booster-github-provider'] . str_replace( '/', '\\', substr( $path, 4, -4 ) );
+			$symbol = self::PACKAGES['rocketsarenostalgic/booster-github'] . str_replace( '/', '\\', substr( $path, 4, -4 ) );
 			if ( ! class_exists( $symbol, false ) && ! interface_exists( $symbol, false ) && ! trait_exists( $symbol, false ) ) {
-				require_once dirname( __DIR__ ) . '/vendor/ran/booster-github-provider/' . $path;
+				require_once dirname( __DIR__ ) . '/vendor/rocketsarenostalgic/booster-github/' . $path;
 			}
 			if ( ! class_exists( $symbol, false ) && ! interface_exists( $symbol, false ) && ! trait_exists( $symbol, false ) ) {
 				throw new RuntimeException( 'The qualified GitHub provider is unavailable.' );

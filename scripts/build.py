@@ -14,13 +14,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 SLUG = 'ran-booster-github-example'
-RUNTIME = {'ran/booster-github-provider', 'ran/updater-support', 'ran/wp-release-updater'}
+RUNTIME = {'rocketsarenostalgic/booster-github', 'ran/updater-support', 'ran/wp-release-updater'}
 PREFIX_MAP = (
     ('RAN\\BoosterGitHubProvider\\V1', 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1'),
     ('RAN\\UpdaterSupport\\V1', 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1'),
 )
 PREFIXED_PACKAGES = {
-    'ran/booster-github-provider': ('RAN\\BoosterGitHubProvider\\V1\\', 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\'),
+    'rocketsarenostalgic/booster-github': ('RAN\\BoosterGitHubProvider\\V1\\', 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\'),
     'ran/updater-support': ('RAN\\UpdaterSupport\\V1\\', 'RAN\\BoosterGitHubExample\\Vendor\\UpdaterSupport\\V1\\'),
 }
 
@@ -123,7 +123,7 @@ def build(root: Path = ROOT, candidate_provider_sha: str | None = None) -> Path:
         for name in RUNTIME:
             package = stage / 'vendor' / name
             keep = {'src', 'composer.json', 'LICENSE', 'LICENSE.md', 'LICENSE.txt'}
-            if name == 'ran/booster-github-provider':
+            if name == 'rocketsarenostalgic/booster-github':
                 keep.add('languages')
             if name == 'ran/wp-release-updater':
                 keep.update({'bootstrap.php', 'runtime.php', 'runtime-copy.json'})

@@ -12,7 +12,9 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-PROVIDER = 'ran/booster-github-provider'
+PROVIDER = 'rocketsarenostalgic/booster-github'
+LEGACY_PROVIDER = 'ran/booster-github-provider'
+PROVIDER_NAMES = {PROVIDER, LEGACY_PROVIDER}
 
 
 def run(command, cwd=None):
@@ -62,8 +64,8 @@ def clone(source, sha, destination):
 
 def frozen(before, after):
     for section in ('packages', 'packages-dev'):
-        original = {p['name']: p for p in before[section] if p['name'] != PROVIDER}
-        current = {p['name']: p for p in after[section] if p['name'] != PROVIDER}
+        original = {p['name']: p for p in before[section] if p['name'] not in PROVIDER_NAMES}
+        current = {p['name']: p for p in after[section] if p['name'] not in PROVIDER_NAMES}
         if original != current:
             raise ValueError('Candidate preparation changed an unrelated locked package')
 
@@ -94,12 +96,20 @@ def install_candidate(root, provider, sha, production_only):
     composer(root, *install)
     document = read(root / 'composer.json')
     document['repositories'].insert(0, {'type': 'vcs', 'url': str(provider), 'only': [PROVIDER]})
+    had_legacy = LEGACY_PROVIDER in document.get('require', {})
+    document['require'].pop(LEGACY_PROVIDER, None)
     document['require'][PROVIDER] = 'dev-candidate#' + sha
     write(root / 'composer.json', document)
-    update = ['update', PROVIDER, '--minimal-changes', '--prefer-source', '--no-interaction', '--no-progress', '--no-scripts', '--no-plugins']
+    targets = [LEGACY_PROVIDER, PROVIDER] if had_legacy else [PROVIDER]
+    update = ['update', *targets, '--minimal-changes', '--prefer-source', '--no-interaction', '--no-progress', '--no-scripts', '--no-plugins']
     if production_only:
         update.append('--no-dev')
     composer(root, *update)
+    if production_only and had_legacy:
+        for rel in ('autoload.php', 'runtime-packaging-policy.json'):
+            target = root / rel
+            if target.is_file():
+                target.write_text(target.read_text().replace(LEGACY_PROVIDER, PROVIDER))
     current = read(root / 'composer.lock')
     frozen(lock, current)
     package = next(p for p in current['packages'] if p['name'] == PROVIDER)

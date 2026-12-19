@@ -88,8 +88,8 @@ final class Installed {
 			: 'RAN\\BoosterGitHubExample\\Vendor\\BoosterGitHubProvider\\V1\\GitHubProvider';
 		self::check( $provider::class === $expected_class, 'Actual GitHub provider required: ' . $provider::class );
 		$source          = ( new ReflectionClass( $provider ) )->getFileName();
-		$core_copy       = WP_PLUGIN_DIR . '/ran-booster/vendor/ran/booster-github-provider';
-		$example_copy    = WP_PLUGIN_DIR . '/ran-booster-github-example/vendor/ran/booster-github-provider';
+		$core_copy       = WP_PLUGIN_DIR . '/ran-booster/vendor/rocketsarenostalgic/booster-github';
+		$example_copy    = WP_PLUGIN_DIR . '/ran-booster-github-example/vendor/rocketsarenostalgic/booster-github';
 		$expected_source = ( 'install' === $phase ? $core_copy : $example_copy ) . '/src/GitHubProvider.php';
 		self::check( $expected_source === $source, 'Provider must load from its expected installed candidate package.' );
 		foreach ( array(
@@ -132,7 +132,7 @@ final class Installed {
 		self::check( 'exercise' === $phase, 'Unknown consumer proof phase.' );
 		self::check( dirname( self::BASENAME ) === $registry->github_supplier() && array( dirname( self::BASENAME ) ) === $registry->github_claimants(), 'The active Example must supply GitHub.' );
 		Plugin::load_dependencies();
-		self::check( \Composer\InstalledVersions::getReference( 'ran/booster-github-provider' ) === $receipt['provider']['commit'], 'Composer reference must identify the exact Provider candidate.' );
+		self::check( \Composer\InstalledVersions::getReference( 'rocketsarenostalgic/booster-github' ) === $receipt['provider']['commit'], 'Composer reference must identify the exact Provider candidate.' );
 		ob_start();
 		Plugin::availability_notice();
 		self::check( '' === ob_get_clean(), 'Installed dependencies are unavailable.' );

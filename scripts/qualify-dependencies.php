@@ -28,7 +28,7 @@ function qualify_dependencies( bool $check, ?string $candidate_reference = null,
 		'schema'   => 1,
 		'packages' => array(),
 	);
-	foreach ( array( 'ran/booster-github-provider', 'ran/wp-release-updater', 'ran/updater-support' ) as $name ) {
+	foreach ( array( 'rocketsarenostalgic/booster-github', 'ran/wp-release-updater', 'ran/updater-support' ) as $name ) {
 		$package = $packages[ $name ] ?? null;
 		if ( ! is_array( $package ) || ! is_string( $package['source']['reference'] ?? null ) ) {
 			throw new \RuntimeException( 'Missing locked runtime package.' );
@@ -37,7 +37,7 @@ function qualify_dependencies( bool $check, ?string $candidate_reference = null,
 		if ( ! is_array( $actual ) || ( $actual['source']['reference'] ?? null ) !== $package['source']['reference'] || ( $actual['version'] ?? null ) !== ( $package['version'] ?? null ) ) {
 			throw new \RuntimeException( 'Installed runtime package does not match its exact Composer lock.' );
 		}
-		if ( 'ran/booster-github-provider' === $name && null !== $candidate_reference ) {
+		if ( 'rocketsarenostalgic/booster-github' === $name && null !== $candidate_reference ) {
 			if ( $candidate_reference !== $package['source']['reference'] || 'dev-candidate' !== $package['version'] || 'git' !== ( $package['source']['type'] ?? null ) || $actual['source'] !== $package['source'] || 'source' !== ( $actual['installation-source'] ?? null ) ) {
 				throw new \RuntimeException( 'Candidate Provider must be the exact genuine Composer Git source installation.' );
 			}
@@ -56,7 +56,7 @@ function qualify_dependencies( bool $check, ?string $candidate_reference = null,
 		if ( 'ran/wp-release-updater' === $name ) {
 			$paths = array_merge( $paths, array( 'bootstrap.php', 'runtime.php', 'runtime-copy.json' ) );
 		}
-		if ( 'ran/booster-github-provider' === $name ) {
+		if ( 'rocketsarenostalgic/booster-github' === $name ) {
 			$paths[] = 'languages/ran-booster-github-provider.pot';
 		}
 		if ( count( $paths ) > 300 ) {
