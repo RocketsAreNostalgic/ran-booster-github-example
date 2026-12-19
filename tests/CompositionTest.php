@@ -97,7 +97,7 @@ final class CompositionTest extends TestCase {
 			credential_store_factory: $credentials,
 			delivery_evidence_reader_factory: static fn (): AuthenticatedWebhookDeliveryEvidenceReader => $evidence,
 			registration_context: $context,
-			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 16 signature; a claim must replace it, so it only counts calls.
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Core's bundled factory keeps the Provider API 17 signature; a claim must replace it, so it only counts calls.
 			bundled_github_factory: function ( ProviderCredentialStore $credentials, AuthenticatedWebhookDeliveryEvidenceReader $evidence, ProviderRegistrationContext $context ): RepositoryProvider {
 				++$this->bundled_calls;
 				throw new \LogicException( 'The bundled GitHub module must not run while the Example claims gh.' );

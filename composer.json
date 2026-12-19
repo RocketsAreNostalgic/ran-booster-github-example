@@ -23,9 +23,9 @@
   ],
   "require": {
     "php": "^8.3",
-    "ran/booster-github-provider": "~1.0.0-beta.35",
-    "ran/updater-support": "~1.0.0-beta.13",
-    "ran/wp-release-updater": "~1.0.0-beta.30"
+    "ran/booster-github-provider": "~1.0.0-beta.38",
+    "ran/updater-support": "~1.0.0-beta.16",
+    "ran/wp-release-updater": "~1.0.0-beta.33"
   },
   "require-dev": {
     "phpunit/phpunit": "^11.0",

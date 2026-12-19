@@ -15,7 +15,7 @@ if ( false === $ran_booster_github_example_core ) {
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Define the WordPress host boundary for isolated tests.
 define( 'ABSPATH', __DIR__ . '/' );
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Use the tested host API constant.
-define( 'RAN_BOOSTER_PROVIDER_API_VERSION', (int) substr( 'api16', 3 ) );
+define( 'RAN_BOOSTER_PROVIDER_API_VERSION', (int) substr( 'api17', 3 ) );
 require dirname( __DIR__ ) . '/vendor/autoload.php';
 $ran_booster_github_example_prefixed_root = Support\PrefixedPluginFixture::prepare( dirname( __DIR__ ) );
 require_once $ran_booster_github_example_prefixed_root . '/src/Plugin.php';

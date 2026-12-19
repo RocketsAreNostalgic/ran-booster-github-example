@@ -63,7 +63,7 @@ try {
 		throw new RuntimeException( 'The Example unexpectedly loaded Core unprefixed GitHubProvider namespace.' );
 	}
 	$ran_booster_github_example_actual   = ( new ReflectionClass( $ran_booster_github_example_prefixed_class ) )->getFileName();
-	$ran_booster_github_example_expected = $ran_booster_github_example_plugin_root . '/vendor/ran/booster-github-provider/src/GitHubProvider.php';
+	$ran_booster_github_example_expected = $ran_booster_github_example_plugin_root . '/vendor/rocketsarenostalgic/booster-github/src/GitHubProvider.php';
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read local candidate source bytes to verify exact build-time namespace prefixing.
 	$ran_booster_github_example_source = file_get_contents( $ran_booster_github_example_receipt['provider']['source_root'] . '/src/GitHubProvider.php' );
 	if ( ! is_string( $ran_booster_github_example_source ) ) {
